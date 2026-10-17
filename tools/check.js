@@ -33,7 +33,7 @@ const PROTECTED = {
   Computer: ['pet-art-card', 'pet-art-pad', 'pet-art-list', 'ask-card', 'ask-log', 'ask-form', 'ask-input', 'ask-chips', 'ask-google-btn', 'ask-settings-card', 'fit-card', 'mood-card', 'mood-dots', 'mood-status', 'mood-watch'],
   Muse: ['pet-xp-line', 'connected-card', 'ai-access-card', 'privacy-mode-toggle', 'topics-card', 'topics-list', 'account-card', 'account-summary', 'today-card', 'brief-card']
 };
-const HIDDEN_OK = ['chat-card', 'fitness-card'];
+const HIDDEN_OK = ['chat-card']; /* 'fitness-card' removed in v20 (B7 dedupe) */
 for (const [lane, ids] of Object.entries(PROTECTED)) ids.forEach(id => {
   const m = html.match(new RegExp(`<[^>]*\\bid="${id}"[^>]*>`));
   if (!m) fail(`index.html: missing #${id} (${lane} lane). Do not remove another lane's piece — see TEAM.md.`);

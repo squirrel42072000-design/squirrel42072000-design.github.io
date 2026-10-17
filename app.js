@@ -464,6 +464,37 @@
    * Learned view); the user only ever sees plain words, never numbers
    * or labels. When the top support changes, the change is logged in
    * plain language like every other adaptation — nothing invisible. */
+  /* B6 (v20): the attention and social signals live in their own
+   * stores, so read them the way execFacts() does — straight from
+   * localStorage, guarded. A missing store just means no evidence. */
+  function focusHistoryFacts() {
+    var out = { sessions: 0, reached: 0 };
+    try {
+      var raw = localStorage.getItem('rootling-exec-v1');
+      var d = raw ? JSON.parse(raw) : null;
+      var h = d && Array.isArray(d.focusHistory) ? d.focusHistory : [];
+      out.sessions = h.length;
+      for (var i = 0; i < h.length; i++) if (h[i] && h[i].reached) out.reached += 1;
+    } catch (e) { /* no exec store yet — no evidence */ }
+    return out;
+  }
+  function socialPracticeFacts() {
+    var out = { acts: 0, brave: 0 };
+    try {
+      var raw = localStorage.getItem('rootling-social-v1');
+      var d = raw ? JSON.parse(raw) : null;
+      if (d) {
+        var refl = Array.isArray(d.reflections) ? d.reflections.length : 0;
+        var brave = Array.isArray(d.brave) ? d.brave.length : 0;
+        var ws = Array.isArray(d.worksheets) ? d.worksheets.length : 0;
+        var pr = d.practice && typeof d.practice === 'object' ? (Number(d.practice.scripts) || 0) + (Number(d.practice.words) || 0) : 0;
+        out.acts = refl + brave + ws + pr;
+        out.brave = brave;
+      }
+    } catch (e) { /* no social store yet — no evidence */ }
+    return out;
+  }
+
   function computeSupportNeeds(state, now) {
     if (!state.learningEnabled) return null;
     var lib = (typeof window !== 'undefined' && window.ROOTLING_SUPPORT) ||
@@ -473,12 +504,16 @@
     var shown = 0, done = 0, skippedTotal = 0, t;
     for (t in sig.byType) { shown += sig.byType[t].shown; done += sig.byType[t].done; }
     for (t in (sig.skippedDays || {})) skippedTotal += sig.skippedDays[t];
+    var ff = focusHistoryFacts();
+    var sf = socialPracticeFacts();
     var scores = lib.scoreSupportNeeds({
       shown: shown, done: done, skippedTotal: skippedTotal,
       moodSkipped: (sig.skippedDays && sig.skippedDays.mood) || 0,
       calmUsed: sig.calmUsed || 0, groundingUsed: sig.groundingUsed || 0,
       daysObserved: sig.daysObserved || 0,
-      fixedPrompts: state.learning.adaptations.promptStyle === 'fixed'
+      fixedPrompts: state.learning.adaptations.promptStyle === 'fixed',
+      focusSessions: ff.sessions, focusReached: ff.reached,
+      socialActs: sf.acts, socialBrave: sf.brave
     });
     var top = lib.topSupports(scores, 3);
     /* Topic boost (v12): supports matching a topic the user declared
@@ -511,8 +546,8 @@
       feelings: ['Calm or grounding tools used: ' + ((sig.calmUsed || 0) + (sig.groundingUsed || 0)) + ' times.'],
       sensory: ['Calm or grounding tools used: ' + ((sig.calmUsed || 0) + (sig.groundingUsed || 0)) + ' times.'],
       routine: ['Days observed: ' + (sig.daysObserved || 0) + '.'],
-      attention: [],
-      social: []
+      attention: ff.sessions ? ['Times you sat and focused: ' + ff.sessions + '.', 'Times you reached the time you picked: ' + ff.reached + '.'] : [],
+      social: sf.acts ? ['Social practice saved or used: ' + sf.acts + ' times.'] : []
     };
     if (skippedTotal > 0) reasons.executive.push('Check-ins skipped: ' + skippedTotal + '.');
     if (((sig.skippedDays || {}).mood || 0) > 0) reasons.feelings.push('Feelings check-ins skipped: ' + sig.skippedDays.mood + '.');
@@ -521,6 +556,8 @@
       if (typeof scores[dim] !== 'number') { confidence[dim] = null; return; }
       var obs = dim === 'routine' ? (sig.daysObserved || 0)
         : dim === 'executive' ? (done + skippedTotal)
+        : dim === 'attention' ? ff.sessions
+        : dim === 'social' ? sf.acts
         : ((sig.calmUsed || 0) + (sig.groundingUsed || 0));
       confidence[dim] = trustL ? trustL.calculateConfidence(obs, dim === 'executive' ? completionRate : 0.6) : null;
     });
@@ -4122,7 +4159,8 @@
         activeBreakdownId: null,
         anchor: null,
         focus: null,
-        focusPlanMin: 25
+        focusPlanMin: 25,
+        focusHistory: []
       };
     }
     function loadExec() {
@@ -4533,6 +4571,15 @@
       if (!execData.focus) return;
       var elapsed = focusElapsedSec();
       var task = execData.focus.task;
+      /* B6 (v20): remember that a focus time happened — when it
+       * started, about how long, and whether the picked time was
+       * reached. Never a grade. This one list feeds two honest
+       * things: the support-needs attention signal, and the Memory
+       * Book focus keepsakes (which read focusHistory already).
+       * Capped so the list stays small. */
+      if (!Array.isArray(execData.focusHistory)) execData.focusHistory = [];
+      execData.focusHistory.push({ startedAt: execData.focus.startedAt || Date.now(), minutes: Math.round(elapsed / 60), reached: elapsed >= (execData.focus.plannedMin || 0) * 60 });
+      if (execData.focusHistory.length > 90) execData.focusHistory = execData.focusHistory.slice(-90);
       execData.focus = null;
       if (focusTimer) { clearInterval(focusTimer); focusTimer = null; }
       saveExec(); renderExec();
@@ -6544,7 +6591,7 @@
     ];
 
     /* ---------- Store ---------- */
-    function socDefaults() { return { version: 1, reflections: [], brave: [], worksheets: [] }; }
+    function socDefaults() { return { version: 1, reflections: [], brave: [], worksheets: [], practice: { scripts: 0, words: 0 } }; }
     function socLoad() {
       var base = socDefaults();
       try {
@@ -6555,11 +6602,20 @@
         if (!Array.isArray(s.reflections)) s.reflections = [];
         if (!Array.isArray(s.brave)) s.brave = [];
         if (!Array.isArray(s.worksheets)) s.worksheets = [];
+        if (!s.practice || typeof s.practice !== 'object') s.practice = { scripts: 0, words: 0 };
         return s;
       } catch (e) { return base; }
     }
     function socSave() {
       try { localStorage.setItem(SOCIAL_KEY, JSON.stringify(soc)); } catch (e) { /* storage can be off; the visit still works */ }
+    }
+    /* B6 (v20): ready-words and scripts count as social practice the
+     * moment they are used — a plain tally, kept on this device. It
+     * feeds only how often the pet offers social support. */
+    function notePractice(kind) {
+      if (!soc.practice || typeof soc.practice !== 'object') soc.practice = { scripts: 0, words: 0 };
+      soc.practice[kind] = (Number(soc.practice[kind]) || 0) + 1;
+      socSave();
     }
     var soc = socLoad();
 
@@ -6574,6 +6630,7 @@
       var btns = list.querySelectorAll('[data-soc-script]');
       for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
         openScriptId = this.getAttribute('data-soc-script');
+        notePractice('scripts');
         renderScriptCard();
       });
       renderScriptCard();
@@ -6878,9 +6935,11 @@
       if ($('soc-tpl-build')) $('soc-tpl-build').addEventListener('click', function () {
         var result = $('soc-tpl-result');
         if (result) result.value = buildTplText();
+        notePractice('words');
         say('soc-tpl-status', 'Your words are in the box. Read them. Change any part you like.');
       });
       if ($('soc-tpl-copy')) $('soc-tpl-copy').addEventListener('click', function () {
+        notePractice('words');
         var result = $('soc-tpl-result');
         if (!result) return;
         if (!result.value.trim()) result.value = buildTplText();
@@ -9708,6 +9767,10 @@
     var VIEW_NAMES = { home: 1, focus: 1, activities: 1, companion: 1, support: 1 };
     var VIEW_OF_ID = {
       'help-panel': 'home', 'stuck-offer': 'home', 'today-card': 'home', 'preview-card': 'home',
+      /* B7 (v20): the Today Brief and the Can't-Start card are Home
+       * cards. They were missing from this map, so the view gate
+       * never touched them and they showed on every tab. */
+      'brief-card': 'home', 'cantstart-card': 'home',
       'exec-view': 'focus', 'grounding-card': 'focus',
       'time-view': 'activities', 'adventures-card': 'activities', 'pet-art-card': 'activities', 'playground-card': 'activities',
       'companions-view': 'companion', 'change-main-confirm': 'companion', 'daily-gift': 'companion',
@@ -9967,8 +10030,12 @@
    * insides. Everything is guarded — a missing card or heading is
    * skipped, never an error. */
   (function () {
+    /* B7 (v20): 'chat-card' joins the folded secondary cards. Home
+     * had two open "talk to your pet" boxes at once (Ask + Talk);
+     * Ask stays open as the main one, Talk now starts folded like
+     * Move and Mood care — one tap to open, nothing removed. */
     var FOLD_IDS = ['welcome-card', 'preview-card', 'fit-card', 'mood-card',
-      'adventures-card', 'daily-gift', 'install-card'];
+      'adventures-card', 'daily-gift', 'install-card', 'chat-card'];
 
     /* The child that stays visible: the one that IS a heading, or
      * holds one. #daily-gift has no heading — its first line ("…found

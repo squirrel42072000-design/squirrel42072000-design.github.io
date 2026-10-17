@@ -43,7 +43,7 @@ The check protects these element ids. Change this list only with Daniel's OK.
 - Use plain words (grade 3–5 reading level), no shaming, and no exclamation points in pet lines.
 - Data stays on the device unless the user turns on a connected helper. Connected helpers are off by default and clearly labeled.
 - Privacy Mode (Muse's AI Access card) means on-device answers only. `assistant.js` turns its optional AI brain off while Privacy Mode is on.
-- Show confidence as words, not numbers. The one exception is the PHQ-2/PHQ-9 score, because the user asks for it and it comes with "not a diagnosis" every time.
+- Show confidence as words, not numbers. PHQ-2/PHQ-9 results are words too (B5, v20, Daniel's never-display rule): no numeric score and no band word is shown, saved, or exported — a saved check keeps only "the answers pointed to more support" plus the item-9 flag, and every result still comes with "not a diagnosis" every time.
 
 ## How the lanes connect (stable APIs)
 

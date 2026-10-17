@@ -997,6 +997,11 @@
     if (!entry || !entry.traitWord || entry.traitAnnounced) return;
     var main = $('main-view');
     if (!main || main.hidden) return;
+    /* B7 (v20): one announcement card at the top of Home at a time.
+     * If the welcome card is already showing, wait for a later
+     * visit — the trait stays unannounced until it has the top
+     * slot to itself, so the two never stack. */
+    if (document.getElementById('welcome-card')) return;
     var card = document.createElement('section');
     card.className = 'card welcome-card';
     card.innerHTML = '<h3>Something new about ' + esc(entry.name) + '</h3>' +

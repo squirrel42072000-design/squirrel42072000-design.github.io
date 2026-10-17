@@ -6,6 +6,12 @@ Rootling — a cozy self-care pet progressive web app
 
 
 
+## v20 — Mood-check privacy, a smarter pet, a calmer Home (2026-10-17, Muse)
+
+- **Mood checks never show a score.** The PHQ-2/PHQ-9 check now ends with plain, kind words — no number, no band word — and nothing numeric is saved or shared: a saved check keeps only "the answers pointed to more support" plus the safety flag, checks saved by older versions are cleaned up the first time v20 opens, and "Copy for my doctor" now shares the answers themselves. Crisis answers still bring up 988 right away, and every result still says "not a diagnosis".
+- **Your pet learns from focus times and social practice.** Stopping a focus time is now remembered (it also makes the Memory Book focus keepsakes earnable), and using ready words or social scripts counts as practice. The support-needs model uses both — quietly, in words only — to offer the right help more often. With no evidence, it stays silent, as before.
+- **A calmer Home.** The duplicate "Move & steps" card is gone ("Move with your pet" is the one movement card), the Today Brief and the Can't-Start card now stay on Home instead of showing on every tab, "Talk to your pet" starts folded like Move and Mood care (Ask is the open talk box), and the welcome and trait announcements no longer stack.
+
 ## v16 — Draw your pet (2026-10-16, Computer)
 
 - **Draw your pet** on the Activities tab, or add a picture you made. Tap "Show on Home" and your drawing becomes your companion's picture. It still grows by stage and shows moods.
@@ -26,7 +32,7 @@ Rootling — a cozy self-care pet progressive web app
 - **Merge:** brings back Ask your pet and Move with your pet alongside the other v12 update (Connected accounts, AI Access Controls, Things you live with, pet XP line). That update's simpler chat and steps cards stay in the code but are hidden so Home has one chat. Bonus experience now feeds both growth points and pet XP.
 - **Depression research:** the "Depression and low mood" topic now has NIMH signs, 988/911 first, and evidence-rated helps (Cochrane behavioural activation, BMJ 2024 exercise review, NICE, loneliness, sleep, three good things, light therapy).
 - **Mood watch (`mood.js`):** gentle noticing over 14 days of mood faces, low words in chat, step drops, sleep extremes, and mood-check answers. It never diagnoses. It checks in at most once a day, is on by default, and has an off switch. Everything stays on the device.
-- **Mood check:** PHQ-2, then PHQ-9 in plain words. Any answer about self-harm brings up 988 right away. Results come with "not a diagnosis", next steps by score, ready words to book an appointment, FindTreatment.gov, and a "Copy for my doctor" summary.
+- **Mood check:** PHQ-2, then PHQ-9 in plain words. Any answer about self-harm brings up 988 right away. Results come with "not a diagnosis", next steps in plain words (no score is shown or kept), ready words to book an appointment, FindTreatment.gov, and a "Copy for my doctor" summary of the answers.
 - **Lift my mood:** behavioural activation with before/after mood ratings. The pet learns which activities help this person most. Plus Three good things, kind words, a 14-day mood card, and growth points.
 - **Sign-in:** a required password reminder (it can't contain the password, and older accounts are asked to add one), face or fingerprint sign-in through passkeys (the device checks the face or finger, and Rootling verifies the passkey signature), and an optional voice phrase (stored as a salted hash; it checks the words, not the voice).
 

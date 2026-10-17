@@ -43,7 +43,12 @@
 
   /* ---------------- pure detection ----------------
    * input: { moods: {date: 1-5}, sleep: {date: hours}, steps: {date: n},
-   *          textDays: {date: count}, checks: [{at, type, score, item9}], now }
+   *          textDays: {date: count}, checks: [{at, type, positive, item9}], now }
+   * B5 (v20): a saved check never keeps a numeric score or a band
+   * word — only "the answers pointed to more support" (positive) and
+   * the item-9 flag. detect() still reads a legacy score field so a
+   * record written by an older build keeps working until the
+   * load-time scrub in load() converts it.
    * returns { level: 'none'|'watch'|'concern', reasons: [...], signals: n,
    *           crisis: bool, logged: n, lowDays: n } */
   function detect(input) {
@@ -69,7 +74,8 @@
     (d.checks || []).forEach(function (c) {
       if (now - c.at > 14 * DAY) return;
       if (c.item9 > 0) crisis = true;
-      if ((c.type === 'phq2' && c.score >= 3) || (c.type === 'phq9' && c.score >= 10)) positiveCheck = true;
+      if (c.positive === true) positiveCheck = true;
+      else if ((c.type === 'phq2' && c.score >= 3) || (c.type === 'phq9' && c.score >= 10)) positiveCheck = true; /* legacy record, pre-scrub */
     });
     if (positiveCheck) { signals++; reasons.push('Your answers on a recent mood check were on the heavy side.'); }
     var level = 'none';
@@ -140,7 +146,23 @@
   if (typeof document !== 'undefined' && typeof localStorage !== 'undefined') {
     var st = load();
     function defaults() { return { v: 1, watchOn: true, textDays: {}, checks: [], lifts: [], good: [], lastNudge: '' }; }
-    function load() { try { var x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) { var d = defaults(); for (var k in d) if (!(k in x)) x[k] = d[k]; return x; } } catch (e) { /* fresh */ } return defaults(); }
+    function load() { try { var x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) { var d = defaults(); for (var k in d) if (!(k in x)) x[k] = d[k]; scrubChecks(x); return x; } } catch (e) { /* fresh */ } return defaults(); }
+    /* B5 (v20) one-way scrub: checks saved by older builds carry a
+     * numeric score (and, on PHQ-9, a band word). Convert each to the
+     * score-free shape the first time this build loads the store, and
+     * write it back so the numbers leave storage for good. */
+    function scrubChecks(x) {
+      if (!x || !Array.isArray(x.checks)) return;
+      var changed = false;
+      x.checks.forEach(function (c) {
+        if (!c || typeof c !== 'object') return;
+        if (typeof c.score === 'number' || 'band' in c) {
+          if (typeof c.positive !== 'boolean') c.positive = c.type === 'phq9' ? c.score >= 10 : c.score >= 3;
+          delete c.score; delete c.band; changed = true;
+        }
+      });
+      if (changed) { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) { /* the in-memory copy is already clean */ } }
+    }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* full */ } }
     function trim() {
       var keep = lastKeys(60); Object.keys(st.textDays).forEach(function (k) { if (keep.indexOf(k) === -1) delete st.textDays[k]; });
