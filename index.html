@@ -555,30 +555,11 @@
       </form>
     </section>
 
-    <!-- Fitness (v12): steps + movement goals, gentle words, no pressure.
-         Steps are logged by hand on-device; health-app step sync is a
-         native-phase feature. -->
-    <section class="card" id="fitness-card" aria-labelledby="fitness-heading" hidden>
-      <h3 id="fitness-heading">Move &amp; steps</h3>
-      <p id="fitness-today" role="status">Steps today: 0</p>
-      <p id="fitness-week" role="status"></p>
-      <div class="choice-row">
-        <button type="button" class="btn btn-soft" id="fitness-add-100">+100 steps</button>
-        <button type="button" class="btn btn-soft" id="fitness-add-500">+500 steps</button>
-        <button type="button" class="btn btn-soft" id="fitness-walk-btn">Log a short walk</button>
-      </div>
-      <form id="fitness-form">
-        <label for="fitness-input">Add steps</label>
-        <input id="fitness-input" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="e.g. 750">
-        <button type="submit" class="btn btn-soft">Add</button>
-      </form>
-      <form id="fitness-goal-form">
-        <label for="fitness-goal-input">Daily step goal</label>
-        <input id="fitness-goal-input" type="number" min="100" max="100000" step="100" inputmode="numeric">
-        <button type="submit" class="btn btn-soft">Save goal</button>
-      </form>
-      <p class="fineprint">A goal is a friendly target, never a test. Rest days count as care.</p>
-    </section>
+    <!-- B7 (v20): the old "Move & steps" card (#fitness-card) was
+         removed. It duplicated "Move with your pet" (#fit-card) —
+         steps today, step logging, step goal — and no code ever
+         unhid it, so it could never be used. Step logging lives in
+         #fit-card and in Ask/Talk now. One card per job. -->
 
     <!-- Today card: what matters right now, in small chunks only -->
     <section class="card" id="today-card" aria-labelledby="today-heading">

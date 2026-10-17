@@ -132,7 +132,12 @@
    * and knows nothing about app state. A dimension returns null when
    * there is not enough evidence yet: silence, never a guess.
    *   in = { shown, done, skippedTotal, moodSkipped, calmUsed,
-   *          groundingUsed, daysObserved, fixedPrompts }
+   *          groundingUsed, daysObserved, fixedPrompts,
+   *          focusSessions, focusReached, socialActs, socialBrave }
+   * The last four arrived in v20 (B6): focus counts come from the
+   * exec store's focusHistory, social counts from the social store
+   * (saved practice + ready-words use). All are counts of things the
+   * person did — never a grade on the person.
    */
   function scoreSupportNeeds(input) {
     var inp = input || {};
@@ -148,10 +153,25 @@
       scores.sensory = Math.round(clamp01(uses / 6) * 100);
       scores.routine = inp.fixedPrompts ? 70 : 30;
     }
-    /* attention + social stay null in v9: their richest signals (focus
-     * sessions, coach use) live in other stores. Their supports still
-     * rank whenever a scored dimension weights them. Named follow-up in
-     * DEVLOG.md — wiring those stores is a separate, deliberate step. */
+    /* attention (wired in v20, B6 — the named v10 follow-up, landed):
+     * evidence is finished focus times from the exec store. Often
+     * stopping long before the picked time is the pattern shorter
+     * times and company can help with. Silent until at least 2 focus
+     * times exist — one time says nothing yet. */
+    var fSessions = inp.focusSessions || 0, fReached = inp.focusReached || 0;
+    if (fSessions >= 2) {
+      var miss = 1 - Math.min(1, fReached / fSessions);
+      scores.attention = Math.round(20 + miss * 55 + Math.min(10, fSessions));
+    }
+    /* social (wired in v20, B6): evidence is social practice the
+     * person chose to save or use — coach notebook entries and ready
+     * words. Practising in the app is the signal that social support
+     * is welcome; the score only decides how often the pet offers
+     * it. Silent with no practice at all. */
+    var sActs = inp.socialActs || 0;
+    if (sActs >= 1) {
+      scores.social = Math.round(30 + Math.min(45, sActs * 5) + ((inp.socialBrave || 0) > 0 ? 10 : 0));
+    }
     return scores;
   }
 

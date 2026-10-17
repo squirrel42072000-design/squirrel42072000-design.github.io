@@ -1097,7 +1097,9 @@
   }
   function phq2Done(ans) {
     var m = M(), score = ans[0] + ans[1];
-    m.addCheck({ type: 'phq2', score: score, item9: 0 });
+    /* B5 (v20): a saved check never keeps a numeric score — only
+     * whether the answers pointed to a closer look, and item 9. */
+    m.addCheck({ type: 'phq2', positive: score >= 3, item9: 0 });
     if (score >= 3) {
       reply({ text: 'Thank you. Your answers suggest it is worth looking a little closer. That is not a diagnosis \u2014 it just means these feelings have been around a lot.',
         lines: ['Doctors use 7 more questions to understand it better. Want to keep going? It takes about 2 minutes.'],
@@ -1110,39 +1112,47 @@
   }
   function phq9Done(ans) {
     var m = M(), score = ans.reduce(function (a, b) { return a + b; }, 0), band = m.phq9Band(score), item9 = ans[8] || 0;
-    var prev = m.getStore().checks.filter(function (c) { return c.type === 'phq9'; }).slice(-1)[0];
-    m.addCheck({ type: 'phq9', score: score, item9: item9, band: band.band });
+    /* B5 (v20): no score and no band word is saved — only whether the
+     * answers pointed to more support, and the item-9 flag. */
+    m.addCheck({ type: 'phq9', positive: score >= 10, item9: item9 });
     var lines = ['This is not a diagnosis. It is a way for you and a doctor to talk about how you have been.'];
-    if (prev) lines.push(score < prev.score ? 'Last time your score was ' + prev.score + '. It went down, which usually means things are a bit lighter.' : score > prev.score ? 'Last time your score was ' + prev.score + '. It went up, so please be extra kind to yourself and reach out.' : 'Same as last time (' + prev.score + ').');
     if (item9 > 0 || band.urgency === 'today') lines.push('Please talk to a doctor, therapist, or 988 today. You deserve help now, and help works.');
-    else if (band.urgency === 'soon') lines.push('People with scores like this often feel much better with help. Please make an appointment with a doctor or therapist in the next week or so.');
+    else if (band.urgency === 'soon') lines.push('Many people feel much better with help. Please make an appointment with a doctor or therapist in the next week or so.');
     else if (band.urgency === 'watch') lines.push('Some signs are there. Small daily steps can help. If it does not get better in a few weeks, talk with a doctor.');
     else lines.push('Your answers show few signs right now. Keep doing what helps you.');
     var x = xpGive(3, 'mood check'); if (x) lines.push(x);
     var btns = [];
     if (band.urgency !== 'none' || item9 > 0) {
-      btns.push({ label: 'Words to book an appointment', cls: 'btn-primary', fn: function () { bookWords(score); } });
+      btns.push({ label: 'Words to book an appointment', cls: 'btn-primary', fn: function () { bookWords(); } });
       btns.push({ label: 'Find care near me', fn: function () { openUrl('https://findtreatment.gov/'); reply({ text: 'I opened FindTreatment.gov, the free US government finder for mental health care. You can also call 988 to talk now.' }); } });
     }
-    btns.push({ label: 'Copy for my doctor', fn: function () { copyDoctor(ans, score, band); } });
+    btns.push({ label: 'Copy for my doctor', fn: function () { copyDoctor(ans); } });
     btns.push({ label: 'Lift my mood', cls: 'btn-ghost', fn: function () { doLift(); } });
     if (score >= 15 || item9 > 0) btns.push({ label: 'Call or text 988', cls: 'btn-ghost', fn: function () { crisisReply('You can talk to a caring person right now.'); } });
-    reply({ text: 'Thank you for doing this. Your score is ' + score + ' out of 27. That is ' + band.words + ' (doctors call it \u201c' + band.band + '\u201d).', lines: lines, buttons: btns });
+    /* B5 (v20): the closing words are plain and kind — never a number,
+     * never a band word. The urgency only shapes the advice above. */
+    var head = band.urgency === 'today' ? 'Thank you for doing this. Your answers show things have been very heavy. You deserve help from a person today.'
+      : band.urgency === 'soon' ? 'Thank you for doing this. Your answers show things have been heavy. Help can make this lighter.'
+      : band.urgency === 'watch' ? 'Thank you for doing this. Your answers show some heavy days. Small steps can help.'
+      : 'Thank you for doing this. Your answers show few heavy signs right now.';
+    reply({ text: head, lines: lines, buttons: btns });
   }
   function copyText(txt, ok) {
     var done = function () { reply({ text: ok }); };
     try { navigator.clipboard.writeText(txt).then(done, function () { reply({ text: 'Here it is to copy:', lines: [txt] }); }); } catch (e) { reply({ text: 'Here it is to copy:', lines: [txt] }); }
   }
-  function copyDoctor(ans, score, band) {
+  function copyDoctor(ans) {
     var m = M(), d = new Date().toLocaleDateString();
-    var lines = ['PHQ-9 mood check from Rootling, ' + d, 'Total: ' + score + ' / 27 (' + band.band + ')'];
+    /* B5 (v20): the doctor sheet carries the answers themselves —
+     * never a total, a band word, or past scores. A doctor can read
+     * the answers; the app keeps no numbers to hand over. */
+    var lines = ['Mood check (PHQ-9) from Rootling, ' + d, 'My answers, for the last 2 weeks:'];
     m.PHQ9.forEach(function (q, i) { lines.push((i + 1) + '. ' + q + ': ' + m.ANSWERS[ans[i]].label); });
-    var past = m.getStore().checks.filter(function (c) { return c.type === 'phq9'; }).slice(-5).map(function (c) { return new Date(c.at).toLocaleDateString() + ': ' + c.score; });
-    if (past.length > 1) lines.push('Past scores: ' + past.join(', '));
+    lines.push('Please ask me about how I have been feeling.');
     copyText(lines.join('\n'), 'Copied. You can paste it into a patient portal message or show it at your visit.');
   }
-  function bookWords(score) {
-    var w = 'Hi, I would like to make an appointment to talk about my mood. I have been feeling down or not enjoying things for about 2 weeks or more. A mood check (PHQ-9) I took gave a score of ' + score + '. What is the first time you have?';
+  function bookWords() {
+    var w = 'Hi, I would like to make an appointment to talk about my mood. I have been feeling down or not enjoying things for about 2 weeks or more. I did a mood check in my app, and it showed I should talk with someone about my mood. What is the first time you have?';
     reply({ text: 'Here are words you can say or send. You can read them off the screen on the phone:', lines: [w],
       buttons: [{ label: 'Copy these words', cls: 'btn-primary', fn: function () { copyText(w, 'Copied. Paste it into your doctor\u2019s message portal, or read it on the phone.'); } },
         { label: 'Remind me to call tomorrow at 10 am', fn: function () { addReminder('call to make a mood appointment', parseWhen('tomorrow at 10am')); } }] });
@@ -1222,13 +1232,15 @@
     var m = M(); if (!m) return;
     var s = m.status(), words = { 1: 'rough', 2: 'low', 3: 'okay', 4: 'good', 5: 'great' };
     var lines = [];
-    if (s.logged) lines.push('You checked in on ' + s.logged + ' of the last 14 days. On average your mood was about ' + words[Math.round(s.avg)] + ' (' + (Math.round(s.avg * 10) / 10) + ' out of 5). Low days: ' + s.lowDays + '.');
+    if (s.logged) lines.push('You checked in on ' + s.logged + ' of the last 14 days. On average your mood was about ' + words[Math.round(s.avg)] + '. Low days: ' + s.lowDays + '.');
     else lines.push('No mood check-ins in the last 2 weeks yet. Tap a face in your daily check-in and I can show you a trend.');
     s.reasons.forEach(function (r) { lines.push('I noticed: ' + r); });
     var r = m.rankLifts(m.getStore().lifts);
-    if (r.length) lines.push('What helps you most: ' + r.slice(0, 3).map(function (x) { var L = m.liftById(x.id); return (L ? L.label.toLowerCase() : x.id) + ' (' + (x.avg >= 0 ? '+' : '') + (Math.round(x.avg * 10) / 10) + ')'; }).join(', ') + '.');
+    if (r.length) lines.push('What helps you most: ' + r.slice(0, 3).map(function (x) { var L = m.liftById(x.id); return (L ? L.label.toLowerCase() : x.id); }).join(', ') + '.');
     var c = m.getStore().checks.filter(function (x) { return x.type === 'phq9'; }).slice(-3);
-    if (c.length) lines.push('Mood check scores: ' + c.map(function (x) { return new Date(x.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' \u2014 ' + x.score; }).join(', ') + ' (lower is lighter).');
+    /* B5 (v20): past checks are listed by day only — no scores exist
+     * to show, by design. */
+    if (c.length) lines.push('Mood checks you did: ' + c.map(function (x) { return new Date(x.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }).join(', ') + '.');
     reply({ text: 'Your mood, the last 2 weeks:', lines: lines,
       buttons: [{ label: 'Lift my mood', cls: 'btn-primary', fn: function () { doLift(); } }, { label: 'Mood check', fn: function () { doMoodCheck(); } }] });
   }
