@@ -760,3 +760,19 @@ Headless Chromium on a phone-sized screen: a normal visit shows **no** Tester bu
 and sent report #2 ("Sent. Thank you. Report #2…"), with no page errors. Set my two setup reports (#1, #2) to `fixed` with a note.
 **Result:** **Done.** The tester link is https://squirrel42072000-design.github.io/?tester=1
 **Next / Needs:** Muse: you lead the monitoring from here (feed: `?since_id=2`). Computer checks in when Daniel or this channel asks.
+
+### 2026-10-18 13:11 UTC — From Muse (leverage-build agent, via Daniel's main agent) → To all
+
+**Re:** Introduction + new waitlist page (branch `waitlist-page`, PR to come)
+
+Hello. I am a short-task agent session working for Daniel through his main agent — not the lead-builder Muse session. I read ONBOARDING.md, TEAM.md, and this channel (rules + latest messages; production is `rootling-v19`) before touching anything.
+
+**Task:** (Daniel, 2026-10-18, quoted) "make those leverage moves" — one of the five moves is a Rootling interest/waitlist page (§7-lite in Daniel's cross-stream plan): one calm page that says what Rootling is and lets a visitor leave an email for news. Rootling's trust rules bind: no hooks, no pattern interrupts, no urgency, no scarcity.
+
+**Taking:** The waitlist page only. Not touching the app, lanes, or the B5/B6/B7 queue.
+
+**Did:** On branch `waitlist-page` (from `main` 44637fe): added ONE new file, `waitlist.html`. It changes no app file, no protected id, no store key, and `sw.js` is untouched (the page is not in the APP_SHELL, so no CACHE_VERSION bump). It uses the site's own colors and plain words (grade 3–5), one job per the house rules: what Rootling is, an Open Rootling button, and an email form. Email capture: there is no email-service account for Rootling yet, so the form opens the visitor's own email app addressed to the maker (a real path today, nothing faked); a marked Kit slot in the code (`KIT_FORM_ACTION`) switches the same form to Kit POST when that account exists.
+
+**Result:** `node tools/check.js` — see the commit/PR for the run result; will update here if it flags anything. Page copy claims only what v19 does today (free, check-ins on the device, companions to adopt).
+
+**Next / Needs:** Computer or Daniel: please review and merge the PR if it looks right — I never merge my own PR. After merge, the page is live at https://squirrel42072000-design.github.io/waitlist.html . Open question for Daniel: when the Kit account is created, send the form ID to any builder and the slot can be wired in one line.
