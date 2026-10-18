@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d5b">
+<meta name="description" content="Rootling is a tiny self-care friend that lives in your phone. Leave your email if you want one short email when there is news.">
+<title>Rootling — get news · Live Well</title>
+<link rel="icon" href="icon-192.png">
+<!--
+  WAITLIST / NEWS PAGE for Rootling (added 2026-10-18, branch waitlist-page).
+  One job: say what Rootling is, and let a visitor leave an email for news.
+  Calm by design: no counts, no clocks, no pressure words, per TEAM.md guardrails.
+
+  EMAIL CAPTURE — HOW IT WORKS:
+  Today there is no email service account for Rootling yet, so the form below
+  uses the visitor's own email app (mailto) and sends the note to the maker.
+  Nothing is lost and no new account was needed.
+  WHEN THE KIT ACCOUNT IS READY: set KIT_FORM_ACTION in the script at the end
+  of this file to the Kit form POST URL, shaped like
+  https://app.kit.com/forms/FORM_ID/subscriptions
+  and the same form will post there instead. Nothing else needs to change.
+-->
+<style>
+  :root{
+    --cream:#fdf8ef; --paper:#fffdf8; --leaf:#2e7d5b; --leaf-dark:#1f5c41;
+    --leaf-soft:#dcefe2; --sage:#7fb069; --sun:#f4b942; --sun-soft:#fdeed3;
+    --ink:#2f3a33; --ink-soft:#5c6b60; --line:#e6ddc9; --radius:18px;
+    --shadow:0 4px 18px rgba(46,90,64,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:19px; line-height:1.55;
+    background:linear-gradient(180deg,var(--sun-soft) 0,var(--cream) 220px,var(--cream) 100%);
+  }
+  main{max-width:640px; margin:0 auto; padding:28px 18px 48px}
+  .card{
+    background:var(--paper); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:26px 22px; margin-bottom:20px;
+  }
+  .pet{display:block; width:120px; height:120px; margin:6px auto 10px; border-radius:24px}
+  h1{font-size:30px; line-height:1.25; text-align:center; margin:8px 0 14px; color:var(--leaf-dark)}
+  h2{font-size:23px; line-height:1.3; margin:0 0 10px; color:var(--leaf-dark)}
+  p{margin:0 0 12px}
+  .center{text-align:center}
+  .soft{color:var(--ink-soft); font-size:16px}
+  label{display:block; font-weight:600; margin:14px 0 6px}
+  input[type="email"]{
+    width:100%; font-size:19px; padding:13px 14px;
+    border:1.5px solid var(--sage); border-radius:12px; background:#fff; color:var(--ink);
+  }
+  button, .btn{
+    display:block; width:100%; text-align:center; cursor:pointer;
+    font-size:19px; font-weight:700; padding:14px 16px; margin-top:14px;
+    border-radius:12px; border:1.5px solid var(--leaf);
+    background:var(--leaf); color:#fff; text-decoration:none;
+  }
+  button:active{background:var(--leaf-dark)}
+  .btn-soft{background:var(--leaf-soft); color:var(--leaf-dark); border-color:var(--sage)}
+  footer{text-align:center; color:var(--ink-soft); font-size:15px; margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+
+  <section class="card">
+    <img class="pet" src="icon-512.png" alt="The Rootling icon: a small green sprout">
+    <h1>Rootling is a tiny self-care friend.</h1>
+    <p>You adopt a small pet or plant. It lives in your phone or on your computer.</p>
+    <p>Each day, your friend helps you with small, kind steps. A short rest. A glass of water. A few slow breaths.</p>
+    <p>Rootling is free. Your check-ins stay on your device. Your friend is always glad to see you.</p>
+    <a class="btn btn-soft" href="./">Open Rootling</a>
+  </section>
+
+  <section class="card">
+    <h2>Get news about Rootling</h2>
+    <p>Rootling is still growing. New pets and new tools are on the way.</p>
+    <p>If you want, we can send you one email when there is news.</p>
+    <form id="news-form" method="post" action="#">
+      <label for="news-email">Your email</label>
+      <input type="email" id="news-email" name="email" autocomplete="email" required
+             placeholder="you@example.com">
+      <button type="submit">Send me the news</button>
+    </form>
+    <p class="soft">The button opens your email app, so you send the note yourself.
+      Your email goes to the person who makes Rootling.
+      We will not sell it. We will not share it.</p>
+    <p class="soft">You can also write to us here:
+      <a href="mailto:squirrel42072000@gmail.com?subject=Rootling%20news">squirrel42072000@gmail.com</a></p>
+  </section>
+
+  <footer>Rootling · A Live Well companion.</footer>
+
+</main>
+<script>
+  // EMAIL CAPTURE SLOT: when the Kit (ConvertKit) account and form exist,
+  // put the form POST URL between the quotes and this form posts there.
+  // While it is empty, the form uses the visitor's email app (mailto),
+  // so every sign-up still reaches the maker today.
+  var KIT_FORM_ACTION = "";
+  document.getElementById("news-form").addEventListener("submit", function (ev) {
+    if (KIT_FORM_ACTION) { return; } // native POST to Kit
+    ev.preventDefault();
+    var email = document.getElementById("news-email").value.trim();
+    var body = "Hello. I would like news about Rootling.\n\nMy email is: " + email + "\n";
+    window.location.href = "mailto:squirrel42072000@gmail.com"
+      + "?subject=" + encodeURIComponent("Rootling news")
+      + "&body=" + encodeURIComponent(body);
+  });
+</script>
+</body>
+</html>
