@@ -6,6 +6,38 @@ Rootling — a cozy self-care pet progressive web app
 
 
 
+## v22 — The background hugs the content (2026-10-18, Muse, Daniel's dead-space order)
+
+Daniel, on his phone (Settings tab): "Way too much dead space here.
+Shrink the background so it looks normal." Below the last card, a
+slab of empty cream background stretched all the way down to the
+tab bar.
+
+- **Root cause:** the app shell stretched to the full screen no
+  matter how little a screen held. `main` was `flex:1 1 auto` in a
+  `min-height:100dvh` body and `#main-view` was `flex:1 1 auto`
+  inside it, so the gradient column and the tab region always
+  filled the display height; a screen whose content ended early
+  left the rest as empty background. Measured before the fix: the
+  same short screen at two viewport heights grew its in-panel void
+  from 96px to 342px — the panel grew with the screen, the content
+  did not.
+- **Fix (styles.css only):** the shell is now content-sized.
+  `body` gets an exact `height:100dvh` (the min-height lines stay),
+  and `main` / `#main-view` are `flex:0 1 auto` — they wrap their
+  content and may shrink, never stretch. A long tab still scrolls
+  inside its own region only (the `max-height:calc(100dvh - 64px)`
+  cap and the 96px bottom padding that keeps the last card clear
+  of the fixed tab bar are unchanged), and the fixed tab bar,
+  colors, cards, and order are untouched. The v21 chat bar is
+  untouched and re-verified end to end.
+- **Checked:** check.js passes; qa-safety and the layout suite
+  pass; headless Chromium at 360/390/412px on all five tabs —
+  no horizontal overflow, the panel ends with the content on a
+  short screen, long tabs scroll internally with the footer
+  reachable, and the chat flow (type → ↑ → pet reply; + → photo
+  attach) works as in v21.
+
 ## v21 — A real chat bar, and no more sideways page (2026-10-18, Muse, Daniel's chat order)
 
 Daniel, on his phone: the build "looks bad" and the chat boxes must

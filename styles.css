@@ -27,6 +27,12 @@ body{
   line-height:1.5;
   min-height:100vh;
   min-height:100dvh;
+  /* The shell is exactly one screen tall, so the flex column below can
+     hand the tab region only the space its content needs (see main and
+     #main-view): short screens hug their content instead of stretching
+     an empty background to the bottom of the display. */
+  height:100vh;
+  height:100dvh;
   display:flex;
   flex-direction:column;
 }
@@ -35,7 +41,11 @@ main{
   max-width:480px;width:100%;margin:0 auto;padding:0 16px 40px;
   background:linear-gradient(180deg,var(--sun-soft) 0,var(--cream) 220px,var(--cream) 100%);
   box-shadow:0 0 24px rgba(0,0,0,0.06);
-  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  /* flex:0 1 auto — the column wraps its content (it may shrink when a
+     tab is taller than the screen, never grows past its content). With
+     flex:1 here, the gradient panel filled the whole screen height and
+     short screens showed a slab of empty background (Daniel, 2026-10-18). */
+  flex:0 1 auto;min-height:0;display:flex;flex-direction:column;
 }
 
 /* Header */
@@ -425,9 +435,14 @@ html[data-theme="contrast"] .shelf-badge{color:#000000;border-color:#000000}
 /* The tab region is bounded to the screen: the header and the tab bar
    always stay put, and a long tab (Support, with its settings lists)
    scrolls inside its own region only. Bottom padding keeps the last
-   card clear of the fixed tab bar. */
+   card clear of the fixed tab bar. flex:0 1 auto (with main, above)
+   means the region also wraps its content: on a screen whose cards
+   end early, the region — and the background panel behind it — ends
+   with them, instead of stretching empty to the bottom of the display.
+   The max-height stays as a cap for any shell where the flex sizing
+   above does not apply. */
 #main-view{
-  flex:1 1 auto;min-height:0;max-height:calc(100dvh - 64px);
+  flex:0 1 auto;min-height:0;max-height:calc(100dvh - 64px);
   overflow-y:auto;padding-bottom:96px;scroll-padding-bottom:96px;
 }
 #adopt-view{overflow-y:auto;min-height:0}
