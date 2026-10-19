@@ -47,12 +47,26 @@ his phone: text clipped at both edges, the page panning sideways.
   Measured headlessly (real Chromium, seeded profile) at 412px,
   390px, and 360px: no element crosses the screen edge on any
   tab, and the document is exactly screen-wide everywhere.
-- Checks: `node tools/check.js` passes; the full spec battery is
-  green (connect 18, connect-explain 12, exec 84, layout 72,
-  memory 58, playground 58, start-over, state-cluster,
-  tester-box 12, clock). qa-safety needs a helper file
-  (tests/gen-creature.py) that is not in this repo — it fails the
-  same way on clean main, before any of these changes.
+- Checks: `node tools/check.js` passes, and the whole battery is
+  green — qa-safety 258/0, connect 18, connect-explain 12,
+  exec 84, layout 72, memory 58, playground 58, start-over,
+  state-cluster, tester-box 12, clock. (qa-safety needs
+  tests/gen-creature.py, which lives in the local working folder,
+  not in this repo; with it present, it passes in full.)
+- **Version 22 section — RECAP, for the merger (2026-10-19).**
+  This branch's cache version is **rootling-v21**, and it builds
+  on main's v19 — it does not contain PR #4's v20 work (PHQ
+  never-display, scorer wiring, Home dedupe). Merge order is
+  safe either way: (a) PR #4 first, then this PR — git will flag
+  text conflicts in CHANNEL.md and README.md where both branches
+  appended, and in sw.js on the CACHE_VERSION line; keep both
+  sides' entries and set the merged cache version to
+  **rootling-v22**; (b) this PR first, then PR #4 — the same
+  three spots, same rule. Either way, the merged tree must end
+  at rootling-v22, one above the highest merged branch, so
+  phones never go backwards. After merging, re-run
+  `node tools/check.js` on the merged tree before deploying.
+  Deleted: nothing. Renamed: nothing.
 
 ## v16 — Draw your pet (2026-10-16, Computer)
 
