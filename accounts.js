@@ -52,6 +52,7 @@
     'rootling-connected-v1',
     /* Ask your pet, fitness, and mood care stores (v11-v13). */
     'rootling-assistant-v1',
+    'rootling-chat-photos-v1',
     'rootling-assistant-secrets-v1',
     'rootling-fitness-v1',
     'rootling-mood-v1',

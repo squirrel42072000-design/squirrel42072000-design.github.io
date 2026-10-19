@@ -487,9 +487,22 @@
       </div>
       <form class="ask-form" id="ask-form" autocomplete="off">
         <label for="ask-input" class="sr-only">Ask your pet</label>
-        <input id="ask-input" type="text" maxlength="300" placeholder="Ask or tell me something…" enterkeyhint="send">
-        <button type="button" class="btn btn-soft" id="ask-mic" aria-pressed="false">🎤 Talk</button>
-        <button type="submit" class="btn btn-primary">Ask</button>
+        <div class="ask-bar">
+          <button type="button" id="ask-attach-btn" class="ask-round-btn" aria-label="Add something" aria-haspopup="true" aria-expanded="false">+</button>
+          <input id="ask-input" type="text" maxlength="300" placeholder="Ask or tell me something…" enterkeyhint="send" aria-describedby="ask-help">
+          <button type="submit" id="ask-send" class="ask-round-btn ask-send-btn" aria-label="Send">↑</button>
+        </div>
+        <div id="ask-attach-menu" class="ask-attach-menu" role="menu" aria-label="Add something" hidden>
+          <button type="button" class="btn btn-soft ask-attach-item" id="ask-photo-btn" role="menuitem">📷 Add a photo</button>
+          <button type="button" class="btn btn-soft ask-attach-item" data-attach="park" role="menuitem">💭 Park a thought</button>
+          <button type="button" class="btn btn-soft ask-attach-item" data-attach="focus" role="menuitem">🎯 Start a focus time</button>
+          <button type="button" class="btn btn-soft ask-attach-item" data-attach="breathe" role="menuitem">🌿 Breathe with me</button>
+        </div>
+        <input id="ask-photo-input" type="file" accept="image/*" aria-label="Pick a photo" hidden>
+        <p class="hint" id="ask-help">Tap + to add a photo or start something. Photos stay on this device.</p>
+        <div class="ask-actions">
+          <button type="button" class="btn btn-soft" id="ask-mic" aria-pressed="false">🎤 Talk</button>
+        </div>
       </form>
       <div class="ask-chips" id="ask-chips" aria-label="Ideas"></div>
       <p class="fineprint">Your pet works on this device. It shares research with sources, but it never diagnoses and is not medical advice. In a crisis, call or text <strong>988</strong>. For a medical emergency, call <strong>911</strong>.</p>
@@ -1828,6 +1841,7 @@
 <script src="fitness.js"></script>
 <script src="mood.js"></script>
 <script src="assistant.js"></script>
+<script src="chat-compose.js"></script>
 <script src="playground-host.js"></script>
 <script src="tester-box.js"></script>
 </body>

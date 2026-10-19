@@ -651,3 +651,54 @@ body.calm .art-sprint-fill,html.calm-motion .art-sprint-fill{transition:none}
   padding: 12px 14px; margin-top: 10px; background: var(--sun-soft);
 }
 .playground-recovery p { margin: 0 0 8px; }
+
+/* ---------- v21: chat bar + phone-width fixes ----------
+ * The Ask card's form is a chat bar now: a round + button, the
+ * typing field, and a round up-arrow send button, with the mic
+ * button on its own row under the bar.
+ * The width fixes: three flex rows could not shrink or wrap, so on
+ * a phone their smallest width beat the screen and the whole page
+ * panned sideways — the header row (brand + Pause + Help +
+ * sunshine badge), every .choice-row of buttons, and the water
+ * buttons row (which spilled off both sides at once). They wrap
+ * now, the brand can shrink, and overflow-x: clip on the body is
+ * a belt-and-braces guard so the page can never scroll sideways. */
+body { overflow-x: hidden; overflow-x: clip; }
+.app-header { flex-wrap: wrap; }
+.brand { min-width: 0; }
+.choice-row { flex-wrap: wrap; }
+.water-actions { flex-wrap: wrap; }
+
+/* A child a fold hid stays hidden, even if it has its own flex
+ * display (before this, a folded .choice-row could show through). */
+[data-fold-hidden] { display: none !important; }
+.ask-form { flex-direction: column; }
+.ask-bar { display: flex; gap: 8px; align-items: center; width: 100%; }
+.ask-bar input { flex: 1 1 auto; min-width: 0; width: auto; }
+.ask-round-btn {
+  flex: none; width: 48px; height: 48px; border-radius: 999px;
+  border: 2px solid var(--line); background: #fff; color: var(--brand-dark);
+  font: inherit; font-size: 26px; font-weight: 700; line-height: 1;
+  cursor: pointer; touch-action: manipulation; padding: 0;
+}
+.ask-send-btn { background: var(--brand); border-color: var(--brand); color: #fff; font-size: 22px; }
+.ask-attach-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.ask-attach-menu[hidden] { display: none; }
+.ask-attach-item { text-align: left; }
+.ask-photo-img { display: block; max-width: 230px; width: 100%; height: auto; border-radius: 12px; margin-top: 6px; }
+.ask-msg { overflow-wrap: break-word; }
+.chat-log { display: flex; flex-direction: column; gap: 8px; }
+.chat-log .chat-line {
+  background: #fdfbf7; border: 1px solid var(--line); border-radius: 14px;
+  padding: 8px 10px; margin: 0; overflow-wrap: break-word;
+}
+#chat-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#chat-form input { flex: 1 1 auto; min-width: 0; width: auto; }
+/* The bottom tab bar has the same min-content trap at 360px:
+ * five labeled buttons need about 382px, so on a 360px phone the
+ * Settings button slid off the edge. Smaller labels and padding
+ * on narrow phones keep every tab whole and tappable. */
+@media (max-width: 380px) {
+  .tab-btn { padding: 6px 1px; min-width: 0; }
+  .tab-btn .tab-label { font-size: 0.6875rem; }
+}
