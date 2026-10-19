@@ -6,6 +6,54 @@ Rootling — a cozy self-care pet progressive web app
 
 
 
+## v21 — A real chat bar, and no more sideways page (2026-10-18, Muse, Daniel's chat order)
+
+Daniel, on his phone: the build "looks bad" and the chat boxes must
+work "like yours" — an up arrow to send what you type, and a plus to
+add things. His screenshots also showed the whole page wider than
+his phone: text clipped at both edges, the page panning sideways.
+
+- **The Ask card is a chat bar now.** A round **+** button, the
+  typing field, and a round **↑** send button (Enter still sends,
+  and the keyboard's Send key works too). The + opens a menu where
+  every item works: **Add a photo** — the photo is shrunk on the
+  device (512px, JPEG), shows in the chat, and is kept on this
+  device only, newest 6, in the new `rootling-chat-photos-v1`
+  store (registered in accounts.js, so account spaces, export,
+  erase, and start-over include it). Saved photos are drawn back
+  into the chat on the next visit. **Park a thought**, **Start a
+  focus time**, and **Breathe with me** run the assistant's own
+  intents, word for word. The companion answers through the same
+  on-device assistant as before — a shared photo gets a normal
+  reply in the pet's own words. The mic and voice buttons stay
+  under the bar, labeled as always. The new wiring is
+  `chat-compose.js`, which works with assistant.js and does not
+  replace it.
+- **The Talk card starts folded**, with an Open/Close button and
+  the same fold rules as the other folded cards (mirrored in
+  chat-compose.js, because the fold list lives in app.js), and its
+  lines are soft bubbles now. Nothing was deleted. A small CSS fix
+  came with it: a child a fold hid now stays hidden even when it
+  has its own flex display.
+- **The sideways page is fixed at the root.** Flex rows that could
+  not shrink or wrap were wider than the phone: the header row
+  (brand + Pause + Help + sunshine badge — 514px wide on a 412px
+  phone, on every tab), every `.choice-row` of buttons (the Talk
+  card's chips ran to 628px), and the water buttons (spilling off
+  both sides at once). They all wrap now and the brand can shrink.
+  The bottom tab bar had the same trap at 360px (the Settings tab
+  slid off the edge), so narrow phones get smaller tab labels.
+  `overflow-x: clip` on the body is a belt-and-braces guard.
+  Measured headlessly (real Chromium, seeded profile) at 412px,
+  390px, and 360px: no element crosses the screen edge on any
+  tab, and the document is exactly screen-wide everywhere.
+- Checks: `node tools/check.js` passes; the full spec battery is
+  green (connect 18, connect-explain 12, exec 84, layout 72,
+  memory 58, playground 58, start-over, state-cluster,
+  tester-box 12, clock). qa-safety needs a helper file
+  (tests/gen-creature.py) that is not in this repo — it fails the
+  same way on clean main, before any of these changes.
+
 ## v16 — Draw your pet (2026-10-16, Computer)
 
 - **Draw your pet** on the Activities tab, or add a picture you made. Tap "Show on Home" and your drawing becomes your companion's picture. It still grows by stage and shows moods.
