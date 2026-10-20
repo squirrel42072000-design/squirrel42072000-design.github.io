@@ -27,21 +27,22 @@ is fine: it contains no secrets, only maintenance notes.)
 
 ## Current audio source per book
 
-All 10 books are currently **placeholder — audio ships with the print
-edition**. There is no live audio file yet.
+All 10 books now use a **direct MP3** hosted in the book's own folder
+(`audio.mp3`, read-along, series voice avocado_v2:MAI_01). Wired
+2026-10-19.
 
 | # | Book | Page (slug) | Current source |
 |---|------|-------------|----------------|
-| 1 | Sprout and the Tiny Bud | `sprout-and-the-tiny-bud` | placeholder |
-| 2 | Pip and the New River | `pip-and-the-new-river` | placeholder |
-| 3 | Fern and the Ripples That Came Home | `fern-and-the-ripples-that-came-home` | placeholder |
-| 4 | Hazel and the Hill | `hazel-and-the-hill` | placeholder |
-| 5 | Dante and the Dancing Shadows | `dante-and-the-dancing-shadows` | placeholder |
-| 6 | Nib and the Invisible Hat | `nib-and-the-invisible-hat` | placeholder |
-| 7 | Lark and the Name Song | `lark-and-the-name-song` | placeholder |
-| 8 | Alder and the Rain to Come | `alder-and-the-rain-to-come` | placeholder |
-| 9 | Luma and the Whole Wide Night | `luma-and-the-whole-wide-night` | placeholder |
-| 10 | Nell and the Morning Guests | `nell-and-the-morning-guests` | placeholder |
+| 1 | Sprout and the Tiny Bud | `sprout-and-the-tiny-bud` | mp3 — `audio.mp3` (book's own folder) |
+| 2 | Pip and the New River | `pip-and-the-new-river` | mp3 — `audio.mp3` (book's own folder) |
+| 3 | Fern and the Ripples That Came Home | `fern-and-the-ripples-that-came-home` | mp3 — `audio.mp3` (book's own folder) |
+| 4 | Hazel and the Hill | `hazel-and-the-hill` | mp3 — `audio.mp3` (book's own folder) |
+| 5 | Dante and the Dancing Shadows | `dante-and-the-dancing-shadows` | mp3 — `audio.mp3` (book's own folder) |
+| 6 | Nib and the Invisible Hat | `nib-and-the-invisible-hat` | mp3 — `audio.mp3` (book's own folder) |
+| 7 | Lark and the Name Song | `lark-and-the-name-song` | mp3 — `audio.mp3` (book's own folder) |
+| 8 | Alder and the Rain to Come | `alder-and-the-rain-to-come` | mp3 — `audio.mp3` (book's own folder) |
+| 9 | Luma and the Whole Wide Night | `luma-and-the-whole-wide-night` | mp3 — `audio.mp3` (book's own folder) |
+| 10 | Nell and the Morning Guests | `nell-and-the-morning-guests` | mp3 — `audio.mp3` (book's own folder) |
 
 When a book's source changes, update its row in this table in the same
 commit as the page edit.
