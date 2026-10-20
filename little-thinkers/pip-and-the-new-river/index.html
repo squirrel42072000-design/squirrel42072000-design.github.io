@@ -56,24 +56,26 @@
   <p class="byline">by Daniel Lippke</p>
 
   <div class="card">
-    <p>The read-along audio for this book is coming with the print edition.
-    Check back soon — this page will play the story aloud while you follow
+    <p>Press play below to hear the story read aloud while you follow
     along in the book.</p>
   </div>
 
   <!-- AUDIO SOURCE: BEGIN swappable embed — see AUDIO-SOURCE.md -->
   <!-- AUDIO SOURCE CONFIG
-       source-type: placeholder
-       source-url: (none yet)
-       note: placeholder — audio ships with the print edition
+       source-type: mp3
+       source-url: audio.mp3 (same folder as this page)
+       note: read-along audio, print edition — series voice avocado_v2:MAI_01
        This page is a permanent routing layer: the printed QR code points
        here forever, and this block points at the current audio source.
        To swap the source, replace ONLY this block (between the BEGIN and
        END markers) in one edit, update the config lines above, and update
        little-thinkers/AUDIO-SOURCE.md. Never rename this page or folder. -->
   <section class="audio-slot" id="audio-source" aria-label="Read-along audio">
-    <p class="audio-label">&#127911; Read-along audio</p>
-    <p>The audio player will appear here.</p>
+    <p class="audio-label">&#127911; Listen along</p>
+    <p>Press play to hear the story read aloud.</p>
+    <audio controls preload="metadata" src="audio.mp3" style="width:100%">
+      Your browser does not support the audio element.
+    </audio>
   </section>
   <!-- AUDIO SOURCE: END -->
 
