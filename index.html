@@ -11,6 +11,41 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
+<script>
+/* Boot watchdog (v27). The page ships with every view hidden and the
+ * app shows one when it starts. If the app has not shown a screen a
+ * little while after load — a start-up hiccup, a half-updated cached
+ * copy, anything — show the plain recovery card below instead of a
+ * silent blank page. app.js sets __rootlingBooted once it renders and
+ * hides the card again. This script is on purpose tiny and separate:
+ * it must still work when the app itself cannot start. */
+(function () {
+  var tries = 0;
+  function visible(el) { return !!el && !el.hidden; }
+  function check() {
+    tries++;
+    if (window.__rootlingBooted) return;
+    /* The account gate is a working screen, not a blank page: while
+     * it is up (accounts.js marks the body), stay quiet — signing in
+     * reloads the app and gives boot another chance anyway. */
+    var gateUp = !!(document.body && document.body.classList.contains('account-locked'));
+    var anyView = visible(document.getElementById('main-view')) ||
+      visible(document.getElementById('adopt-view')) ||
+      visible(document.getElementById('quiet-view'));
+    if (!anyView && !gateUp && tries >= 2) {
+      var card = document.getElementById('boot-recovery');
+      if (card) card.hidden = false;
+      return;
+    }
+    if (tries < 4) setTimeout(check, 3500);
+  }
+  setTimeout(check, 3500);
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('boot-reload-btn');
+    if (btn) btn.addEventListener('click', function () { window.location.reload(); });
+  });
+})();
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the main part</a>
@@ -32,6 +67,16 @@
 </header>
 
 <main id="main">
+  <!-- ============ START-UP RECOVERY (v27) ============ -->
+  <!-- Shown only when the app could not show a screen on its own (the
+       boot watchdog above, or app.js boot recovery). Plain words, one
+       tap to try again. Your pet and your notes stay on this device. -->
+  <section id="boot-recovery" class="card" aria-labelledby="boot-recovery-heading" hidden>
+    <h2 id="boot-recovery-heading">Rootling is having trouble starting</h2>
+    <p>Your pet and your notes are still saved on this device.</p>
+    <p><button type="button" class="btn btn-primary" id="boot-reload-btn">Tap to reload</button></p>
+  </section>
+
   <!-- ============ FIRST RUN: ADOPT ============ -->
   <section id="adopt-view" class="card adopt-card" aria-labelledby="adopt-heading" hidden>
     <img id="adopt-img" class="pet-img adopt-img" src="assets/sprout-seed.svg" alt="A tiny companion waiting to be adopted" width="160" height="160">
@@ -1462,7 +1507,11 @@
       <details class="ask-details">
         <summary>Connected helper: Gmail and Google Calendar (off until you connect)</summary>
         <p class="fineprint">Tap “Connect Gmail + Calendar” on Home. Google shows its own window and asks you to allow access. Then your pet can: show unread email and the newest senders, read your newest email to you, search your email, save drafts (it never sends), read your calendar, and add events you confirm. The access pass stays in memory only (about 1 hour) and is never saved. Disconnect any time by asking “disconnect Google”.</p>
-        <p class="fineprint">There is nothing to set up here. The app owner set the Google helper up once, for everyone. Tap the button, and Google asks you to allow access — that is all.</p>
+        <p class="fineprint">If the connect button says setup is needed: 1) Go to console.cloud.google.com and create a project. 2) Turn on the Gmail API and Google Calendar API. 3) Set up the OAuth consent screen (External) and add your Google address as a test user. 4) Create an OAuth Client ID of type “Web application” and add https://squirrel42072000-design.github.io under Authorized JavaScript origins. 5) Paste the Client ID below (or the app owner can put it in config.js for everyone).</p>
+        <label for="ask-set-google">Google OAuth Client ID</label>
+        <input id="ask-set-google" type="text" autocomplete="off" placeholder="1234-abc.apps.googleusercontent.com">
+        <button type="button" class="btn btn-soft" id="ask-set-google-save">Save Google helper</button>
+        <p class="gentle small" id="ask-set-google-msg" role="status"></p>
       </details>
 
       <details class="ask-details">
@@ -1862,7 +1911,6 @@
   <button type="button" class="btn btn-primary" id="quiet-resume-btn">Back to Rootling</button>
 </section>
 
-<script src="config.js"></script>
 <script src="accounts.js"></script>
 <script src="species-art.js"></script>
 <script src="pet-art.js"></script>
@@ -1872,6 +1920,7 @@
 <script src="companion-ux.js"></script>
 <script src="trust.js"></script>
 <script src="pet-brain.js"></script>
+<script src="config.js"></script>
 <script src="research.js"></script>
 <script src="app.js"></script>
   <script src="tend-bridge.js"></script>
