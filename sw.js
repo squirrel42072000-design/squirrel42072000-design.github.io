@@ -7,7 +7,7 @@
  * cache-first with runtime caching (e.g. the plant + creature SVG
  * sets). Bump CACHE_VERSION on every release that changes shell files.
  */
-var CACHE_VERSION = 'rootling-v24';
+var CACHE_VERSION = 'rootling-v25';
 var APP_SHELL = [
   './',
   './index.html',
@@ -32,6 +32,7 @@ var APP_SHELL = [
   './pet-playground.js',
   './playground-host.js',
   './games.js',
+  './install.js',
   './tester-box.js',
   './tend-bridge.js',
   './tend/',
@@ -77,6 +78,11 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; /* app has no cross-origin deps */
+
+  /* The installer file (Rootling.apk) is NEVER cached and never
+   * served as app shell: the request falls straight through to the
+   * network so a phone always downloads the real, current file. */
+  if (/\.apk$/i.test(url.pathname)) return;
 
   function fetchAndCache() {
     return fetch(req).then(function (res) {

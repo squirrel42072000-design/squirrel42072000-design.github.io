@@ -38,6 +38,13 @@
     <h2 id="adopt-heading">Meet your Rootling</h2>
     <p class="gentle">This little friend grows when you take small moments to care for yourself — a glass of water, a stretch, an honest check-in. No pressure, no guilt. Just gentle growing, together.</p>
 
+    <!-- Installer (v25, install.js): putting Rootling on this phone.
+         Filled by install.js for the visitor's own phone kind —
+         an "Android Direct Install" button on Android, plain
+         home-screen steps on iPhone/iPad. It sits ABOVE the consent
+         wizard and the form, so it is reachable without adopting. -->
+    <div id="install-entry"></div>
+
     <!-- First-run consent wizard (Worker 4): five short screens, one idea
          each. Shown only until a consent record exists on this device;
          returning users with a record go straight to the form / the app. -->
@@ -270,6 +277,19 @@
       <div class="choice-row">
         <button type="button" class="btn btn-primary" id="stuck-show-btn">Show me</button>
         <button type="button" class="btn btn-ghost" id="stuck-no-btn">No thanks</button>
+      </div>
+    </section>
+
+    <!-- One-time installer card (v25, install.js): shown once to
+         people who already have a pet, inline on Home — never a
+         pop-up. One tap dismisses it for good (the dismissal lives
+         in the games store). Hidden until install.js decides. -->
+    <section class="card" id="install-prompt-card" aria-labelledby="install-prompt-heading" hidden>
+      <h3 id="install-prompt-heading">Put Rootling on your home screen</h3>
+      <p class="q">Rootling can be installed on this phone. Then it opens like an app, right from your home screen.</p>
+      <div id="install-prompt-body"></div>
+      <div class="choice-row">
+        <button type="button" class="btn btn-ghost" id="install-prompt-dismiss">Not now</button>
       </div>
     </section>
 
@@ -1866,6 +1886,7 @@
 <script src="chat-compose.js"></script>
 <script src="playground-host.js"></script>
 <script src="games.js"></script>
+<script src="install.js"></script>
 <script src="tester-box.js"></script>
 </body>
 </html>

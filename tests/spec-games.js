@@ -127,7 +127,7 @@ function fire(w, el, type) { el.dispatchEvent(new w.MouseEvent(type, { bubbles: 
     names.forEach(function (n) { assert(rootText(w).indexOf(n) !== -1, 'hub lists: ' + n); });
     assert(rootText(w).indexOf('Nothing counts down. Nothing is lost.') !== -1, 'hub states the no-pressure promise');
     assert(!!btnByText(w, 'Back to Rootling'), 'hub has a Back to Rootling button');
-    assert(w.RootlingGames && w.RootlingGames.games.length === 6, 'RootlingGames exposes the six games');
+    assert(w.RootlingGames && w.RootlingGames.games.length === 12, 'RootlingGames exposes the twelve games (six shipped + six Phase-1, v25)');
   }
 
   /* ---------- 2. Featuring by chosen support style ---------- */
@@ -136,7 +136,7 @@ function fire(w, el, type) { el.dispatchEvent(new w.MouseEvent(type, { bubbles: 
     const dom = makeApp(krakenSeed(null, { profile: 'focus', profiles: ['focus'] })); const w = dom.window, d = w.document;
     await tick(200);
     const cards = Array.from(d.querySelectorAll('#games-root .games-card'));
-    assert(cards.length === 6, 'all six games still listed for a focus-style user');
+    assert(cards.length === 12, 'all twelve games still listed for a focus-style user (v25 pin update)');
     assert(cards[0].textContent.indexOf('Sorting Stones') !== -1, 'Sorting Stones is featured first for the focus style');
     assert(cards[0].textContent.indexOf('Picked for you') !== -1, 'the featured card carries the Picked for you chip');
     assert(!/ADHD/.test(cards[0].textContent), 'the featured card names no condition');

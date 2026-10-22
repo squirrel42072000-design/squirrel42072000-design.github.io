@@ -9709,7 +9709,7 @@
   (function () {
     var VIEW_NAMES = { home: 1, focus: 1, activities: 1, companion: 1, support: 1 };
     var VIEW_OF_ID = {
-      'help-panel': 'home', 'stuck-offer': 'home', 'today-card': 'home', 'preview-card': 'home',
+      'help-panel': 'home', 'stuck-offer': 'home', 'today-card': 'home', 'preview-card': 'home', 'install-prompt-card': 'home',
       'exec-view': 'focus', 'grounding-card': 'focus',
       'time-view': 'activities', 'adventures-card': 'activities', 'pet-art-card': 'activities', 'playground-card': 'activities', 'games-card': 'activities', 'tend-card': 'activities',
       'companions-view': 'companion', 'change-main-confirm': 'companion', 'daily-gift': 'companion',
