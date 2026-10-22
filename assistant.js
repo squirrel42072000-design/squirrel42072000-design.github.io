@@ -385,7 +385,7 @@
   function saveSecrets() { try { localStorage.setItem(SECRET_KEY, JSON.stringify(sec)); } catch (e) { /* storage off */ } }
 
   var st = load();
-  var sec = loadSecrets(); /* { brain:{provider,key,model,baseUrl}, googleClientId } */
+  var sec = loadSecrets(); /* { brain:{provider,key,model,baseUrl} } */
   var googleToken = null; /* memory only, never stored */
   var timer = null;
   var noiseNodes = null;
@@ -1693,10 +1693,12 @@
    *   gmail.compose   — save DRAFTS only (Rootling never presses send)
    *   calendar.events — read your events and add ones you confirm
    * The access pass lives in memory only (about 1 hour) and is never saved.
-   * The Client ID comes from config.js (set once by the app owner) or from
-   * Settings on this device. */
+   * The Client ID is the app's own, from config.js (set once by the app
+   * owner). There is no setup for users and never will be: if it were
+   * ever missing, the Google buttons would simply not connect — nobody
+   * is ever shown setup steps or sent to a developer console. */
   var GSCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/calendar.events';
-  function googleClientId() { return clean(sec.googleClientId || (window.ROOTLING_CONFIG && window.ROOTLING_CONFIG.googleClientId) || ''); }
+  function googleClientId() { return clean((window.ROOTLING_CONFIG && window.ROOTLING_CONFIG.googleClientId) || ''); }
   function googleReady() { return !!googleClientId() && !!st.settings.googleOn; }
   function loadGis(cb) {
     if (window.google && window.google.accounts && window.google.accounts.oauth2) { cb(); return; }
@@ -1719,7 +1721,7 @@
    * so it never re-explains. */
   function withGoogle(fn) {
     if (googleToken && googleToken.exp > Date.now()) { fn(googleToken.t); return; }
-    if (!googleClientId()) { googleSetupHelp(); return; }
+    if (!googleClientId()) { reply({ text: 'Google is not set up in this copy of Rootling, so I cannot connect it. Everything else still works on this device.' }); return; }
     pendingGoogle.push(fn);
     if (googleConsentWait) return;
     googleConsentWait = true;
@@ -1754,13 +1756,8 @@
           error_callback: function () { reply({ text: 'The Google window closed before finishing. Nothing was shared.' }); }
         });
         client.requestAccessToken({ prompt: st.settings.googleOn ? '' : 'consent' });
-      } catch (e) { reply({ text: 'Google sign-in did not start. Check the Client ID in Settings.' }); }
+      } catch (e) { reply({ text: 'Google sign-in did not start. Try again.' }); }
     });
-  }
-  function googleSetupHelp() {
-    reply({ text: 'To connect Gmail and Google Calendar, this app needs a Google Client ID (a free, one-time setup by the app owner).',
-      ordered: true, list: ['Go to console.cloud.google.com and make a project.', 'Turn on the Gmail API and the Google Calendar API.', 'OAuth consent screen: External, then add your Google address as a test user.', 'Credentials \u2192 Create OAuth Client ID \u2192 Web application. Add https://squirrel42072000-design.github.io under Authorized JavaScript origins.', 'Paste the Client ID in Settings \u2192 Ask your pet \u2192 Google.'],
-      buttons: [{ label: 'Open Google Cloud console', fn: function () { openUrl('https://console.cloud.google.com/apis/credentials'); } }, { label: 'Go to Settings', cls: 'btn-ghost', fn: function () { nav('support'); var c = $('ask-settings-card'); if (c) c.scrollIntoView(); } }] });
   }
   function googleConnect() {
     if (googleToken && googleToken.exp > Date.now()) { reply({ text: 'Google is connected.', buttons: [{ label: 'Disconnect Google', cls: 'btn-ghost', fn: googleDisconnect }] }); return; }
@@ -2077,13 +2074,6 @@
     if (len) { len.value = st.settings.length || 'auto'; len.addEventListener('change', function () { st.settings.length = len.value; save(); }); }
     var mail = $('ask-set-mail');
     if (mail) { mail.value = st.settings.mail || ''; mail.addEventListener('change', function () { st.settings.mail = mail.value || null; save(); }); }
-    var gid = $('ask-set-google'), gsave = $('ask-set-google-save'), gmsg = $('ask-set-google-msg');
-    if (gid) gid.value = sec.googleClientId || '';
-    if (gsave) gsave.addEventListener('click', function () {
-      sec.googleClientId = clean(gid.value); saveSecrets(); googleToken = null;
-      if (sec.googleClientId) { st.settings.mail = 'gmail'; save(); if (mail) mail.value = 'gmail'; }
-      gmsg.textContent = sec.googleClientId ? 'Saved. Tap \u201cConnect Gmail + Calendar\u201d on Home, or say \u201ccheck my email\u201d. Google will ask you to allow access.' : 'Using the app\u2019s built-in Google setup, if it has one.';
-    });
     var bp = $('ask-set-brain-provider'), bk = $('ask-set-brain-key'), bm = $('ask-set-brain-model'), bu = $('ask-set-brain-url'), bon = $('ask-set-brain-on'), bs = $('ask-set-brain-save'), bmsg = $('ask-set-brain-msg');
     var b = sec.brain || {};
     if (bp) bp.value = b.provider || 'openai';
@@ -2097,7 +2087,7 @@
       bmsg.textContent = sec.brain.on ? 'Smarter brain is on. Open questions go to ' + (bp.value === 'anthropic' ? 'Anthropic' : 'your AI service') + '. Commands still run on this device.' : 'Smarter brain is off. Everything stays on this device.';
     });
     var bf = $('ask-set-brain-forget');
-    if (bf) bf.addEventListener('click', function () { sec = {}; saveSecrets(); googleToken = null; if (bk) bk.value = ''; if (gid) gid.value = ''; if (bon) bon.checked = false; bmsg.textContent = 'Keys removed from this device.'; });
+    if (bf) bf.addEventListener('click', function () { sec = {}; saveSecrets(); googleToken = null; if (bk) bk.value = ''; if (bon) bon.checked = false; bmsg.textContent = 'Keys removed from this device.'; });
   }
 
   /* ------------------------------------------------------------------
@@ -2136,7 +2126,7 @@
       handle(v);
     });
     var stopBtn = $('ask-timer-stop'); if (stopBtn) stopBtn.addEventListener('click', function () { stopTimer(false); });
-    var gb = $('ask-google-btn'); if (gb) gb.addEventListener('click', function () { if (st.settings.googleOn && googleToken && googleToken.exp > Date.now()) googleConnect(); else if (googleClientId()) withGoogle(function () { if (st.settings.googleOn) reply({ text: 'Google is connected.' }); }); else googleSetupHelp(); });
+    var gb = $('ask-google-btn'); if (gb) gb.addEventListener('click', function () { if (st.settings.googleOn && googleToken && googleToken.exp > Date.now()) googleConnect(); else withGoogle(function () { if (st.settings.googleOn) reply({ text: 'Google is connected.' }); }); });
     renderGoogleBtn();
     bindMic();
     bindSettings();

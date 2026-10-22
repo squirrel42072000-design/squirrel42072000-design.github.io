@@ -2,13 +2,16 @@
  * Plain vanilla JS. No build step, no network.
  *
  * WHAT THIS IS, HONESTLY: accounts that live on THIS device only, in this
- * browser's storage. There is no server. A password is kept as a salted
- * hash, never as plain text. Signing in keeps other people's companions
- * on a shared device separate from yours. It does NOT send anything
- * anywhere, it does not check your email, and it cannot get your account
- * back if the device is lost. Cloud accounts — with Google, Apple, or
- * Microsoft sign-in and email checks — arrive with the connected version
- * of Rootling. Nothing here pretends to be that.
+ * browser's storage. There is no Rootling server. A password is kept as a
+ * salted hash, never as plain text. Signing in keeps other people's
+ * companions on a shared device separate from yours. It does NOT send
+ * anything anywhere, and it cannot get your account back if the device
+ * is lost. The one time this file talks to the network is the "Continue
+ * with Google" button: it talks to Google only, Google itself checks
+ * who you are, and Rootling keeps only your name, email, photo, and
+ * Google id — on this device, in the account record. Your pet and
+ * everything it remembers still never leave this device. Nothing here
+ * pretends to be more than that.
  *
  * HOW IT WORKS: this file loads before app.js. It wraps the browser's
  * storage calls so every app data key is kept under the signed-in
@@ -272,6 +275,149 @@
       .then(function (res) { for (var i = 0; i < res.length; i++) if (res[i]) return res[i]; return null; });
   }
 
+  /* ------------- Google sign-in (v26, Daniel's order) -------------
+   * One button: "Continue with Google". Two clicks in total: the
+   * button, then the account pick in Google's own window. Google
+   * checks who the person is; Rootling never sees their Google
+   * password. What comes back is a short-lived pass (kept in memory
+   * only, never saved) plus the profile Google shares: an id, name,
+   * email, and photo. Those four are kept in the account record, on
+   * this device. A first-time Google user gets a Rootling account
+   * made for them on the spot; a returning one is matched by their
+   * Google id, or linked by email to the account already here.
+   * This is identity only — it does not upload the pet or its data,
+   * and it does not touch the Gmail + Calendar helper's own consent.
+   * The Client ID is the app's own, from config.js, set once by the
+   * app owner. If it is ever missing, the button simply never shows
+   * and on-device accounts carry on. Nobody is ever shown setup
+   * steps or sent to a developer console. */
+  function googleClientId() {
+    var c = window.ROOTLING_CONFIG;
+    return (c && typeof c.googleClientId === 'string') ? c.googleClientId.trim() : '';
+  }
+  function googleAvailable() { return !!googleClientId(); }
+  /* Same embedded-browser guard as assistant.js / app.js (v18 B3):
+   * Google refuses sign-in inside in-app browsers, so never open the
+   * Google window there — point to a real browser instead. */
+  function inEmbeddedBrowser() {
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|TikTok|; wv\)/.test(ua);
+  }
+  function loadGoogleSignIn(cb, onFail) {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = cb;
+    s.onerror = function () { onFail('I could not load Google sign-in. Check your connection and try again.'); };
+    document.head.appendChild(s);
+  }
+  /* The last step of Google sign-in, kept separate so it can be
+   * checked on its own: given the profile Google shared, find or
+   * make this device's account for that person and sign them in. */
+  function finishGoogleSignIn(profile) {
+    var sub = String((profile && profile.sub) || '');
+    var email = String((profile && profile.email) || '').trim().toLowerCase();
+    var name = String((profile && profile.name) || '').trim();
+    if (!sub || !email) return null;
+    var data = loadAccounts();
+    var account = null, i;
+    for (i = 0; i < data.accounts.length; i++) {
+      if (data.accounts[i].googleSub && data.accounts[i].googleSub === sub) { account = data.accounts[i]; break; }
+    }
+    if (!account) {
+      for (i = 0; i < data.accounts.length; i++) {
+        if (data.accounts[i].email === email) { account = data.accounts[i]; break; }
+      }
+    }
+    if (account) {
+      var aid = account.id;
+      updateAccount(aid, function (a) {
+        a.googleSub = sub;
+        if (profile.picture) a.picture = String(profile.picture);
+        if (!a.name && name) a.name = name;
+      });
+      saveSession(aid);
+      window.location.reload();
+      return account;
+    }
+    account = {
+      id: uid(), name: name || email, email: email,
+      googleSub: sub,
+      picture: profile.picture ? String(profile.picture) : '',
+      subscriptionTier: 'Free',
+      createdAt: new Date().toISOString()
+    };
+    data = loadAccounts();
+    data.accounts.push(account);
+    saveAccounts(data);
+    saveSession(account.id);
+    migrateLegacyInto(account.id);
+    window.location.reload();
+    return account;
+  }
+  function googleSignIn(btn, msg) {
+    if (!googleAvailable()) return;
+    if (inEmbeddedBrowser()) {
+      msg.textContent = 'Google blocks sign-in inside the Facebook/Instagram browser. Tap the menu (three dots), then \u201cOpen in Chrome\u201d, then try again. Nothing was shared.';
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = 'Opening Google\u2026';
+    loadGoogleSignIn(function () {
+      try {
+        var client = window.google.accounts.oauth2.initTokenClient({
+          client_id: googleClientId(),
+          scope: 'openid email profile',
+          callback: function (resp) {
+            if (!resp || !resp.access_token) {
+              btn.disabled = false;
+              msg.textContent = 'Google did not say yes, so nothing was saved.';
+              return;
+            }
+            if (typeof fetch !== 'function') {
+              btn.disabled = false;
+              msg.textContent = 'This browser is too old to finish Google sign-in. Use Create Account instead.';
+              return;
+            }
+            fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: 'Bearer ' + resp.access_token } })
+              .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+              .then(function (profile) {
+                if (!finishGoogleSignIn(profile)) {
+                  btn.disabled = false;
+                  msg.textContent = 'Google did not share your name and email, so nothing was saved.';
+                }
+              })
+              .catch(function () {
+                btn.disabled = false;
+                msg.textContent = 'I could not read your Google name. Nothing was saved. Try again.';
+              });
+          },
+          error_callback: function () {
+            btn.disabled = false;
+            msg.textContent = 'The Google window closed before finishing. Nothing was shared.';
+          }
+        });
+        client.requestAccessToken({ prompt: '' });
+      } catch (e) {
+        btn.disabled = false;
+        msg.textContent = 'Google sign-in did not start. Try again.';
+      }
+    }, function (why) { btn.disabled = false; msg.textContent = why; });
+  }
+  /* The button itself, shared by the welcome and sign-in screens.
+   * Renders nothing at all when the app has no Google Client ID. */
+  function addGoogleButton(where) {
+    if (!googleAvailable()) return null;
+    var btn = el('button', 'btn btn-primary gate-btn gate-google', 'Continue with Google');
+    btn.type = 'button';
+    var msg = el('p', 'gate-error');
+    msg.setAttribute('role', 'alert');
+    btn.addEventListener('click', function () { googleSignIn(btn, msg); });
+    where.appendChild(btn);
+    where.appendChild(msg);
+    return btn;
+  }
+
   /* ------------- storage wrapping (per-account spaces) ------------- */
   function activePrefix() {
     var data = loadAccounts();
@@ -348,7 +494,7 @@
   }
 
   /* ------------- sign-in gate screens ------------- */
-  var HONEST_LINE = 'Accounts live on this device only. They keep companions separate for people sharing this device. Cloud accounts — with Google, Apple, or Microsoft sign-in — arrive with the connected version of Rootling.';
+  var HONEST_LINE = 'Accounts live on this device only. They keep companions separate for people sharing this device. If you continue with Google, Google checks who you are — and your account still lives on this device. Your pet and its memories do not leave this device.';
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -404,7 +550,10 @@
       card.appendChild(el('div', 'gate-mark', '🌱'));
       card.appendChild(heading('Welcome to Rootling'));
       card.appendChild(el('p', 'gate-line', 'Your tiny self-care friend. Adopt a companion, grow together, and take small kind steps each day.'));
-      var createBtn = el('button', 'btn btn-primary gate-btn', 'Create Account');
+      /* Google first (Daniel's order, v26): two clicks and you are in.
+       * Renders nothing when the app has no Client ID. */
+      addGoogleButton(card);
+      var createBtn = el('button', 'btn btn-soft gate-btn', 'Create Account');
       createBtn.type = 'button';
       createBtn.addEventListener('click', showCreate);
       var signBtn = el('button', 'btn btn-soft gate-btn', 'Sign In');
@@ -514,6 +663,7 @@
       clear();
       card.appendChild(heading('Sign in'));
       card.appendChild(el('p', 'gate-line', 'Welcome back. Your companions are right where you left them.'));
+      addGoogleButton(card);
       var emailF = field('Your email', 'email', 'gate-signin-email', 'email');
       var pwF = field('Your password', 'password', 'gate-signin-password', 'current-password');
       var err = errorBox();
@@ -528,6 +678,7 @@
           if (data.accounts[i].email === email) account = data.accounts[i];
         }
         if (!account) { err.textContent = 'No account with this email lives on this device.'; return; }
+        if (!account.hash) { err.textContent = 'This account uses Google. Tap \u201cContinue with Google\u201d above.'; return; }
         btn.disabled = true;
         hashPassword(pw, account.salt).then(function (hash) {
           if (hash === account.hash) {
@@ -697,7 +848,9 @@
     function btn(label, cls, fn) { var b = el('button', 'btn ' + (cls || 'btn-soft'), label); b.type = 'button'; b.addEventListener('click', fn); return b; }
     function redraw() { buildSignInOptions(after, fresh()); }
     var a = fresh();
-    /* reminder */
+    /* reminder — only for accounts that have a password at all.
+     * A Google account has none to remind about. */
+    if (a.hash) {
     var r1 = row('Password reminder', a.hint ? 'Set. It is shown only when you tap \u201cShow my password reminder\u201d on the sign-in screen.' : 'Not set yet. A reminder helps you remember your password.');
     var hin = document.createElement('input'); hin.type = 'text'; hin.maxLength = 80; hin.id = 'signin-hint-input'; hin.placeholder = 'A clue, not the password'; hin.value = a.hint || '';
     var hl = el('label', 'sr-only', 'Password reminder'); hl.setAttribute('for', 'signin-hint-input');
@@ -706,6 +859,11 @@
       var hp = hintProblem(hin.value, ''); if (hp) { status.textContent = hp; return; }
       updateAccount(a.id, function (x) { x.hint = hin.value.trim(); }); status.textContent = 'Reminder saved.'; redraw();
     }));
+    }
+    /* google — how this account signs in, when Google is its way in */
+    if (a.googleSub) {
+      row('Google sign-in', 'On. You sign in with Google as ' + a.email + '. Google checks who you are. Your account and your pet still live on this device only.');
+    }
     /* passkey */
     var keys = (a.passkeys || []).length;
     var r2 = row('Face or fingerprint', keys ? 'On for this device. Your device checks your face or finger; Rootling never sees them.' : 'Off. Uses Face ID, Windows Hello, or your fingerprint reader.');
@@ -740,7 +898,8 @@
     signOut: function () { saveSession(null); window.location.reload(); },
     deleteAccount: function (id) { removeAccountEverywhere(id || (currentAccount() || {}).id); window.location.reload(); },
     appKeys: APP_KEYS.slice(),
-    _test: { hintProblem: hintProblem, normPhrase: normPhrase, derToRaw: derToRaw, matchVoice: matchVoice, setVoicePhrase: setVoicePhrase }
+    googleAvailable: googleAvailable,
+    _test: { hintProblem: hintProblem, normPhrase: normPhrase, derToRaw: derToRaw, matchVoice: matchVoice, setVoicePhrase: setVoicePhrase, finishGoogleSignIn: finishGoogleSignIn, googleClientId: googleClientId }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

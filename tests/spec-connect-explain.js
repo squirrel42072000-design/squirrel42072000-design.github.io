@@ -38,9 +38,10 @@ function makeApp(userAgent) {
     toggles: { celebration: null, promptVariety: null, petEnergy: null, reminderIntensity: null },
     createdDate: '2026-10-15', sunshine: 0, petXp: 0, checkins: {}, careDays: [], learning: null
   }));
-  /* A Google Client ID on file, so the button takes the connect path
-   * (without one it shows setup help instead — no Google jump either). */
-  w.localStorage.setItem('rootling-assistant-secrets-v1', JSON.stringify({ googleClientId: 'test-client-id' }));
+  /* config.js (in the stack above) carries the app's own Client ID
+   * since v26, so the button takes the connect path. (Before v26 this
+   * suite seeded an ID through the assistant secrets store; that
+   * paste-an-ID path is deleted — see tests/spec-google-signin.js.) */
   STACK.forEach(f => w.eval(src[f]));
   return dom;
 }

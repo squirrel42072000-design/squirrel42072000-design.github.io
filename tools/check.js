@@ -211,6 +211,25 @@ if (!/\\\.apk\$\//.test(sw) && sw.indexOf('.apk$') === -1) fail('sw.js: the .apk
 }
 ok('v25 installer pins present');
 
+/* 4j. v26 — Google sign-in (Daniel 2026-10-22: "a simple 2 click
+ * connect for the user, any user that wants to create an account").
+ * config.js carries the app's public Client ID; config loads before
+ * accounts.js so the welcome gate can offer "Continue with Google";
+ * and the developer-console setup path is GONE for good — no shipped
+ * app file may walk a user through console setup, offer a console
+ * button, or carry a paste-an-ID field ever again. */
+const cfg = read('config.js');
+if (cfg.indexOf('733665351116-sl44ddanfg7f2t0eps67i0ij7m0gbe0a.apps.googleusercontent.com') === -1) fail('config.js: the app Google Client ID (Rootling Web, public by design) is missing — every Google button would vanish');
+if (!order('config.js', 'accounts.js')) fail('index.html: config.js must load before accounts.js (the welcome gate reads ROOTLING_CONFIG when it builds)');
+if (acc.indexOf('Continue with Google') === -1) fail('accounts.js: the "Continue with Google" button is missing from the sign-in gate (v26)');
+const asstV26 = read('assistant.js');
+['console.cloud.google.com', 'googleSetupHelp', 'ask-set-google', 'Open Google Cloud console', 'Paste the Client ID'].forEach(s => {
+  if (asstV26.indexOf(s) !== -1) fail(`assistant.js: the deleted console-setup path is back ("${s}") — users must never be sent to a developer console (v26)`);
+  if (acc.indexOf(s) !== -1) fail(`accounts.js: the deleted console-setup path is back ("${s}") (v26)`);
+  if (html.indexOf(s) !== -1) fail(`index.html: the deleted console-setup path is back ("${s}") (v26)`);
+});
+ok('v26 google-signin pins present');
+
 /* 5. Guardrails. */
 const asst = read('assistant.js'), brain = read('pet-brain.js');
 if (!/988/.test(asst) || !/988/.test(brain)) fail('988 crisis line missing from assistant.js or pet-brain.js');
