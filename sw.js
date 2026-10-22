@@ -7,7 +7,7 @@
  * cache-first with runtime caching (e.g. the plant + creature SVG
  * sets). Bump CACHE_VERSION on every release that changes shell files.
  */
-var CACHE_VERSION = 'rootling-v23';
+var CACHE_VERSION = 'rootling-v24';
 var APP_SHELL = [
   './',
   './index.html',
@@ -33,6 +33,13 @@ var APP_SHELL = [
   './playground-host.js',
   './games.js',
   './tester-box.js',
+  './tend-bridge.js',
+  './tend/',
+  './tend/index.html',
+  './tend/styles.css',
+  './tend/persist.js',
+  './tend/app.js',
+  './tend/games.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
