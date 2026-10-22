@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.squirrel42072000_design.twa",
+      "sha256_cert_fingerprints": [
+        "D6:48:5F:14:EA:1D:7C:1B:B3:9E:D5:AF:C7:B4:D2:A1:27:F7:B7:20:26:92:34:49:9C:00:FB:DA:D8:C7:A2:4A"
+      ]
+    }
+  }
+]
