@@ -171,6 +171,46 @@ if (/alert\s*\(/.test(gamesSrc)) fail('games.js: alert() pop-ups are banned (usa
 if (gamesSrc.indexOf('Back to Rootling') === -1) fail('games.js: the "Back to Rootling" button is missing from the game chrome (Daniel, v21)');
 ok('v21 calm-games pins present');
 
+/* 4h. v25 — Play expansion Phase 1 (Daniel 2026-10-22; plan:
+ * PLAY-EXPANSION-PLAN.md): registry schema v2 on all twelve games,
+ * the needs-first hub, a preview step, consent-gated usefulness,
+ * six new games, and the rewards layer (items + badges, battle
+ * honestly "coming later", never built). */
+['tiny-quest', 'pack-adventure', 'cozy-habitat', 'next-step', 'here-together', 'spark-garden'].forEach(id => {
+  if (gamesSrc.indexOf("'" + id + "'") === -1) fail(`games.js: Phase-1 game '${id}' is missing (v25)`);
+});
+['supportNeeds', 'intendedSkill', 'petRole', 'realWorldBridge', 'reviewStatus', 'collections'].forEach(f => {
+  if (gamesSrc.indexOf(f) === -1) fail(`games.js: registry schema v2 field '${f}' is missing (v25)`);
+});
+if (gamesSrc.indexOf('What would help right now?') === -1) fail('games.js: the needs-first hub entry is missing (v25)');
+if (gamesSrc.indexOf('More games for this are coming.') === -1) fail('games.js: the honest not-yet-covered line is missing (v25)');
+if (gamesSrc.indexOf('rootling-consent-v1') === -1) fail('games.js: usefulness memory is not behind the consent gate (v25)');
+if (gamesSrc.indexOf('not clinically validated') === -1) fail('games.js: the review-status line is missing (v25)');
+if (gamesSrc.indexOf('badge-turnin:') === -1 || gamesSrc.indexOf('coming later') === -1) fail('games.js: badge turn-in receipts or the honest battle "coming later" line is missing (v25)');
+ok('v25 play-expansion pins present');
+
+/* 4i. v25 — Installer (Daniel 2026-10-22): the signed Rootling.apk
+ * is hosted at the repo root for a stable installer link; the SW
+ * must never cache it or serve it as shell; install.js carries the
+ * platform-fitting offers ("Android Direct Install" button on
+ * Android, Safari home-screen steps on iOS) on the adoption screen
+ * and as a one-time Home card. */
+if (scripts.indexOf('install.js') === -1) fail('index.html no longer loads install.js (Installer, v25)');
+if (html.indexOf('id="install-entry"') === -1) fail('index.html: #install-entry mount point is missing (Installer, v25)');
+if (html.indexOf('id="install-prompt-card"') === -1) fail('index.html: #install-prompt-card is missing (Installer, v25)');
+if (app.indexOf("'install-prompt-card': 'home'") === -1) fail('app.js VIEW_OF_ID is missing the install-prompt-card -> home mapping (Installer, v25)');
+const installSrc = read('install.js');
+if (installSrc.indexOf('Android Direct Install') === -1) fail('install.js: the "Android Direct Install" button label is missing (v25)');
+if (installSrc.indexOf('Add to Home Screen') === -1) fail('install.js: the iOS home-screen steps are missing (v25)');
+if (installSrc.indexOf('display-mode: standalone') === -1) fail('install.js: standalone suppression is missing (v25)');
+if (sw.indexOf("'./Rootling.apk'") !== -1) fail('sw.js: Rootling.apk must never be in APP_SHELL or otherwise cached (Installer, v25)');
+if (!/\\\.apk\$\//.test(sw) && sw.indexOf('.apk$') === -1) fail('sw.js: the .apk network fall-through is missing (Installer, v25)');
+{ const apkPath = path.join(R, 'Rootling.apk');
+  if (!fs.existsSync(apkPath)) fail('Rootling.apk is missing at the repo root (Installer, v25)');
+  else if (fs.statSync(apkPath).size !== 4026470) fail('Rootling.apk size is not the signed 4026470 bytes (Installer, v25)');
+}
+ok('v25 installer pins present');
+
 /* 5. Guardrails. */
 const asst = read('assistant.js'), brain = read('pet-brain.js');
 if (!/988/.test(asst) || !/988/.test(brain)) fail('988 crisis line missing from assistant.js or pet-brain.js');

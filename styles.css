@@ -773,3 +773,49 @@ button.games-block{min-height:60px;cursor:pointer;color:var(--ink)}
 .games-plant{font-size:84px;text-align:center;margin:12px 0;line-height:1.2}
 .games-garden-bed{font-size:28px;line-height:1.7;word-break:break-all;min-height:40px}
 .games-pin{display:block;margin:12px auto;width:150px;height:165px}
+
+/* v25: Play expansion Phase 1 (games.js) + installer (install.js).
+   Same conventions as the v21 games block: fluid under the 600px
+   cap, every control ≥48px, app palette variables only. */
+.games-needs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.games-need-chip{min-height:48px;border-radius:999px;padding:8px 14px}
+.games-need-on{background:var(--sun-soft);border-color:var(--sun);font-weight:700}
+.games-why{margin:2px 0}
+.games-coming{margin:6px 0;font-weight:700}
+.games-suggest{border:2px solid var(--sun);border-radius:14px;padding:12px;background:var(--paper);margin:12px 0}
+.games-reason{margin:4px 0 8px}
+.games-shelves{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.games-shelf-chip{min-height:48px;border-radius:999px;padding:8px 14px}
+.games-useful{border:2px solid var(--sage);border-radius:14px;padding:12px;background:var(--paper);margin:12px 0}
+.games-steps{margin:6px 0 10px;padding-left:22px}
+.games-steps li{margin:3px 0}
+.games-caution{font-weight:700}
+.games-field{margin:10px 0 4px}
+.games-input{width:100%;min-height:48px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:1rem;box-sizing:border-box}
+.games-controls{margin:14px 0 4px}
+.games-controls .btn{min-height:48px}
+.games-step-row{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.games-step-text{flex:1}
+.games-pack-row{display:flex;gap:10px;align-items:center;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0;background:var(--paper);cursor:pointer}
+.games-pack-row input{width:24px;height:24px;flex:none}
+.games-cozy-scene{border:2px solid var(--line);border-radius:14px;padding:20px;margin:10px 0;background:#fdf6e9;color:#3a3226;text-align:center}
+.games-cozy-scene[data-theme-pick="dark"]{background:#2b3440;color:#f2ead8}
+.games-cozy-scene[data-theme-pick="contrast"]{background:#111111;color:#ffffff;border-width:4px}
+.games-cozy-words{margin:8px 0 0}
+.games-readback{margin:10px 0}
+.games-path{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:12px 0}
+.games-path-card{border:2px solid var(--sage);border-radius:14px;padding:10px 12px;background:var(--paper)}
+.games-path-arrow{text-align:center;margin:2px 0;font-size:1.2rem}
+.games-path-pic{font-size:30px;margin:2px 0}
+.games-time{margin:6px 0}
+.games-worse{margin:10px 0;min-height:48px}
+.games-finish{margin:12px 0}
+.games-keepsakes{border-top:2px solid var(--line);margin-top:14px;padding-top:8px}
+.games-keep-line{margin:4px 0}
+.games-badge-row{margin:8px 0}
+.games-badge-row .btn{min-height:48px}
+/* Installer: entry block + one-time card. The action is a real
+   button-shaped link, ≥48px tall. */
+.install-block{border:2px solid var(--sage);border-radius:14px;padding:12px;margin:12px 0;background:var(--paper)}
+.install-app-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;text-decoration:none}
+#install-prompt-card .choice-row .btn{min-height:48px}
