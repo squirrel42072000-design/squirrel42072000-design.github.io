@@ -56,6 +56,8 @@
     'rootling-assistant-secrets-v1',
     'rootling-fitness-v1',
     'rootling-mood-v1',
+    /* v23: Tend (tend/ page) — routines, focus naps, games, badges. */
+    'rootling-tend-v1',
     /* v16: the pet drawings index (blobs live in IndexedDB under the
      * account id, see pet-art.js). */
     'rootling-pet-art-v1',

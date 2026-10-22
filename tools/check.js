@@ -58,7 +58,7 @@ scripts.forEach(s => { if (sw.indexOf(`'./${s}'`) === -1) fail(`sw.js APP_SHELL 
 
 /* 4. Store keys are registered everywhere (accounts + delete lists). */
 const acc = read('accounts.js'), app = read('app.js');
-const STORE_KEYS = ['rootling-assistant-v1', 'rootling-assistant-secrets-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-ai-access-v1', 'rootling-connected-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1'];
+const STORE_KEYS = ['rootling-assistant-v1', 'rootling-assistant-secrets-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-ai-access-v1', 'rootling-connected-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1', 'rootling-tend-v1'];
 STORE_KEYS.forEach(k => { if (acc.indexOf(`'${k}'`) === -1) fail(`accounts.js APP_KEYS is missing '${k}' (data would leak across accounts)`); });
 ['rootling-assistant-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1'].forEach(k => {
   const n = app.split(`'${k}'`).length - 1;

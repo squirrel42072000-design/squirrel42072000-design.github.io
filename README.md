@@ -6,6 +6,18 @@ Rootling — a cozy self-care pet progressive web app
 
 
 
+## v24 — Tend: care, focus, and calm games (2026-10-22, Computer, Daniel's request)
+
+Daniel asked for a pet companion mini-game for ADHD and autism support, installed on the site, plus games for anxiety, depression, and COPD. The pet earns XP for playing and suggests the games most likely to help. Great play earns rare items. Badges can be turned in for XP now, or saved for Adventures (coming soon).
+
+- **New page `tend/`** (plain HTML/CSS/JS, no build step): Daily care (routine steps shown as pet care: Pet / Both / Real wording, editable), Focus nap (2–25 min body-double timer, partial credit, optional "shape only" timer, gentle halfway check-in), Pebble path (big task → small steps by energy level, one-at-a-time view, "still too big" split, "nap on this"), Calm corner (body check, breathe-with-pet 4·4 / box / 4·7·8, brown/pink/airy noise generated on device, low-stim view, dim, 5·4·3·2·1 grounding).
+- **Games**: Worry sorter and Leaves on a stream (worry), Glimmer garden and Tiny quest (low mood, behavioral activation), Dandelion puff (pursed-lip breathing 2-in / 4-out, no breath holds, optional hold button or on-device microphone that rewards a long gentle breath out) and Paced stroll (walk/rest rounds, breathlessness 0–10 words + talk test, longer rest when needed, stop and 911 signs shown). Adventures is a "coming soon" card.
+- **Rewards**: every finished game, routine, focus nap, or path gives XP + seeds + a badge. "Shining" (steady effort, never speed) gives that game's rare wardrobe item the first time, then a shiny badge. Badges turn in for 5 XP (shiny 12) or are saved for Adventures.
+- **Suggestions**: the pet suggests games from what the user chose (Tend's "What do you want help with?" and Rootling's own picked support styles and topics), today's body check, and "Did this help?" answers. It never reads learned or inferred support scores and never names a condition.
+- **Rootling link-up**: Tend shows the user's own pet name and painted portrait. `tend/persist.js` saves to the new `rootling-tend-v1` store inside the person's account space. New `tend-bridge.js` hands Tend XP to `RootlingApp.addExperience(points, 'Tend games')` when Rootling opens (the 30-a-day bonus cap applies).
+- **Shared-file hooks**: `#tend-card` on Activities (`index.html`, `VIEW_OF_ID`), `rootling-tend-v1` in accounts.js APP_KEYS and app.js MODULE_STORE_KEYS / ALL_KEYS / AREA_KEYS ("Delete Tend …"), `tools/check.js` STORE_KEYS, `sw.js` CACHE_VERSION → `rootling-v24` with the Tend files and `tend-bridge.js` in APP_SHELL (network-first, works offline).
+- **Guardrails**: crisis words typed in any Tend box open a 988 card (call, text, chat; 911 if in danger); breathing games show stop/911 signs; no exclamation points in pet lines; the pet never gets sick or sad; data stays on the device.
+- Deleted: nothing. Renamed: nothing. No Muse-lane logic changed (only the store-key and view-map hooks TEAM.md allows).
 ## v23 — Calm games: play with your pet (2026-10-22, Muse, Daniel's games order)
 
 Daniel's order (2026-10-22): add a Play section — games you play
