@@ -6,6 +6,62 @@ Rootling — a cozy self-care pet progressive web app
 
 
 
+## v23 — Calm games: play with your pet (2026-10-22, Muse, Daniel's games order)
+
+Daniel's order (2026-10-22): add a Play section — games you play
+WITH your pet, themed to help the user cope with whatever they
+picked in their support styles (focus, calm, grounding, low days,
+breathing). His roadmap and starter code are the design core;
+the app research laws govern where they conflicted (logged in
+GAMES-DESIGN.md §5: no condition labels on cards, no alert()
+pop-ups, no scores, no fail states).
+
+- **New:** `games.js` — a "Play with your pet" hub (`#games-card`,
+  Activities tab) with six calm games: Breathing Balloon
+  (press-and-hold 4s in / release 6s out, plus a hands-free
+  pet-led cycle), The Grounding Hunt (find soft things, no wrong
+  taps), Sorting Stones (tap-to-sort, stones wait — never lost),
+  Pattern Maker (the pattern stays on screen; Done celebrates a
+  match and keeps a different row as pretty), The Gentle Garden
+  (one tap, one flower, flowers stay forever), Pinwheel Breath
+  (hold to blow, a soft blow is a hold of 1.5s+, the wheel stops
+  when you let go). The real pet painting is present in every
+  game; every game has a prominent "Back to Rootling" button.
+- **Featuring, not labeling:** the hub reads the user's own
+  chosen support style(s) and topics and moves matching games
+  first with a "Picked for you" chip. Every game stays visible
+  to everyone; no card names a condition.
+- **Rewards:** a finished round pays 5 growth points through
+  `RootlingApp.addExperience`, once per round, guarded by a
+  receipt ledger in the new on-device store `rootling-games-v1`
+  (registered in `accounts.js` APP_KEYS and in app.js
+  MODULE_STORE_KEYS / ALL_KEYS / AREA_KEYS — delete-my-data and
+  per-area delete cover it). Nothing is ever taken back.
+- **Safety copy** rides in both breathing games ("This is a calm
+  game. It is not breathing therapy." + the 911 line). Grounding
+  Hunt ships visual-only — the app promises "Rootling has no
+  sound"; tap sounds are Daniel's call, not smuggled in.
+- **Checks:** `node tools/check.js` passes (new §4g calm-games
+  pins). Repo battery green: spec-games 72/0, qa-safety 259/0,
+  spec-layout 72/0, spec-exec 84/0, spec-memory 58/0,
+  spec-connect 18/0, spec-connect-explain 12/0,
+  spec-playground-integration 58/0, spec-startover ALL PASS,
+  spec-state-cluster ALL PASS, spec-tester-box 12/0, test-clock
+  ok. The DEPLOY.md overlay suites (dom-smoke, notify-smoke,
+  a11y, accounts, collection, privacy, social, time, ux, v14,
+  v15, wellbeing) match the unported v22 base result-for-result
+  — zero port regressions (the traits/v11/v12 failures are
+  pre-existing v20-suite/v22-tree skew, identical on the base).
+- **Browser QA (headless Chromium, seeded account):** hub fluid
+  with no horizontal scroll at 360/375/390/412/430 CSS px, all
+  buttons ≥44px; all six games tapped through at 412 with the
+  pet rendered in each; Balloon and Pinwheel driven with real
+  press-and-hold/release; XP verified 200→205 after one round,
+  still 205 after reload, 210 after a new round; featuring
+  verified with a focus-style seed. 62 checks, 0 failures.
+- CACHE_VERSION → `rootling-v23`. Deleted: nothing. Renamed:
+  nothing.
+
 ## v22 — The background hugs the content (2026-10-18, Muse, Daniel's dead-space order)
 
 Daniel, on his phone (Settings tab): "Way too much dead space here.

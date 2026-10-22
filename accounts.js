@@ -61,7 +61,11 @@
     'rootling-pet-art-v1',
     /* Pet Playground saves + reward ledger (v17): one key holding a
      * per-pet map, so account spaces keep every pet's games apart. */
-    'rootling-playground-v1'
+    'rootling-playground-v1',
+    /* Calm games keepsakes + reward ledger (v21): garden flowers,
+     * per-game play counts, XP receipts — one person's, in their
+     * account space like every other store. */
+    'rootling-games-v1'
   ];
 
   var store = null;
