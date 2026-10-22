@@ -1462,11 +1462,7 @@
       <details class="ask-details">
         <summary>Connected helper: Gmail and Google Calendar (off until you connect)</summary>
         <p class="fineprint">Tap “Connect Gmail + Calendar” on Home. Google shows its own window and asks you to allow access. Then your pet can: show unread email and the newest senders, read your newest email to you, search your email, save drafts (it never sends), read your calendar, and add events you confirm. The access pass stays in memory only (about 1 hour) and is never saved. Disconnect any time by asking “disconnect Google”.</p>
-        <p class="fineprint">If the connect button says setup is needed: 1) Go to console.cloud.google.com and create a project. 2) Turn on the Gmail API and Google Calendar API. 3) Set up the OAuth consent screen (External) and add your Google address as a test user. 4) Create an OAuth Client ID of type “Web application” and add https://squirrel42072000-design.github.io under Authorized JavaScript origins. 5) Paste the Client ID below (or the app owner can put it in config.js for everyone).</p>
-        <label for="ask-set-google">Google OAuth Client ID</label>
-        <input id="ask-set-google" type="text" autocomplete="off" placeholder="1234-abc.apps.googleusercontent.com">
-        <button type="button" class="btn btn-soft" id="ask-set-google-save">Save Google helper</button>
-        <p class="gentle small" id="ask-set-google-msg" role="status"></p>
+        <p class="fineprint">There is nothing to set up here. The app owner set the Google helper up once, for everyone. Tap the button, and Google asks you to allow access — that is all.</p>
       </details>
 
       <details class="ask-details">
@@ -1866,6 +1862,7 @@
   <button type="button" class="btn btn-primary" id="quiet-resume-btn">Back to Rootling</button>
 </section>
 
+<script src="config.js"></script>
 <script src="accounts.js"></script>
 <script src="species-art.js"></script>
 <script src="pet-art.js"></script>
@@ -1875,7 +1872,6 @@
 <script src="companion-ux.js"></script>
 <script src="trust.js"></script>
 <script src="pet-brain.js"></script>
-<script src="config.js"></script>
 <script src="research.js"></script>
 <script src="app.js"></script>
   <script src="tend-bridge.js"></script>
