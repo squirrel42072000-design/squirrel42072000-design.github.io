@@ -7,7 +7,7 @@
  * cache-first with runtime caching (e.g. the plant + creature SVG
  * sets). Bump CACHE_VERSION on every release that changes shell files.
  */
-var CACHE_VERSION = 'rootling-v22';
+var CACHE_VERSION = 'rootling-v23';
 var APP_SHELL = [
   './',
   './index.html',
@@ -31,6 +31,7 @@ var APP_SHELL = [
   './chat-compose.js',
   './pet-playground.js',
   './playground-host.js',
+  './games.js',
   './tester-box.js',
   './manifest.webmanifest',
   './icon.svg',

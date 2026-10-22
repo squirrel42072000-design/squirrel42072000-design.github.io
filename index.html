@@ -355,6 +355,17 @@
       <div id="pet-playground"></div>
     </section>
 
+    <!-- Calm games (v21, Daniel 2026-10-22): a Play hub and six short
+         games you play with your pet — breathing, finding, sorting,
+         patterns, a garden, a pinwheel. games.js owns the hub and the
+         games; design + gate verdicts in GAMES-DESIGN.md. No timers,
+         no scores, no losing — stopping is always okay. -->
+    <section class="card" id="games-card" aria-labelledby="games-heading">
+      <h3 id="games-heading">Play with your pet</h3>
+      <p class="q">Short, calm games you play with your pet. Nothing counts down. Nothing is lost. Stop any time.</p>
+      <div id="games-root"></div>
+    </section>
+
     <!-- Your collection (2026-10-15): every companion you own. The main
          companion greets you on Home and speaks for your check-ins. -->
     <section class="card" id="companions-view" aria-labelledby="companions-heading">
@@ -1843,6 +1854,7 @@
 <script src="assistant.js"></script>
 <script src="chat-compose.js"></script>
 <script src="playground-host.js"></script>
+<script src="games.js"></script>
 <script src="tester-box.js"></script>
 </body>
 </html>

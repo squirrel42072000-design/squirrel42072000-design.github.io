@@ -19,7 +19,7 @@
    * NOT exported — it is this device's own request state, not data. */
   var MODULE_STORE_KEYS = ['rootling-appearance-v1', 'rootling-exec-v1',
     'rootling-well-v1', 'rootling-consent-v1', 'rootling-social-v1',
-    'rootling-time-v1', 'rootling-memorybook-v1', 'rootling-assistant-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1'];
+    'rootling-time-v1', 'rootling-memorybook-v1', 'rootling-assistant-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1'];
   /* Soft warning line, not a cap: localStorage origins are commonly
    * limited to roughly 5 MB, so at ~4 MB of stored memory the app tells
    * the user and offers an export first. Nothing is dropped at this line
@@ -3751,7 +3751,7 @@
       'rootling-persist-requested-v1', 'rootling-appearance-v1',
       'rootling-exec-v1', 'rootling-well-v1', 'rootling-social-v1',
       'rootling-time-v1', 'rootling-memorybook-v1', 'rootling-assistant-v1',
-      'rootling-assistant-secrets-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-person-state-v1', 'rootling-startover-pending-v1', CONSENT_KEY];
+      'rootling-assistant-secrets-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1', 'rootling-person-state-v1', 'rootling-startover-pending-v1', CONSENT_KEY];
     var AREA_KEYS = [
       { key: 'rootling-exec-v1', label: 'Delete tasks and focus data' },
       { key: 'rootling-well-v1', label: 'Delete routines and wellbeing data' },
@@ -3764,7 +3764,8 @@
       { key: 'rootling-fitness-v1', label: 'Delete steps, workouts, and fitness goals' },
       { key: 'rootling-mood-v1', label: 'Delete mood care data (mood checks, lifts, good things)' },
       { key: 'rootling-pet-art-v1', label: 'Delete my pet drawings' },
-      { key: 'rootling-playground-v1', label: 'Delete playground games, decorations, and your shared home' }
+      { key: 'rootling-playground-v1', label: 'Delete playground games, decorations, and your shared home' },
+      { key: 'rootling-games-v1', label: 'Delete calm games data (your garden and game keepsakes)' }
     ];
     var wizardStep = 1;
     var privacyReturn = null; /* 'adopt' | 'main' | 'wizard' */
@@ -9709,7 +9710,7 @@
     var VIEW_OF_ID = {
       'help-panel': 'home', 'stuck-offer': 'home', 'today-card': 'home', 'preview-card': 'home',
       'exec-view': 'focus', 'grounding-card': 'focus',
-      'time-view': 'activities', 'adventures-card': 'activities', 'pet-art-card': 'activities', 'playground-card': 'activities',
+      'time-view': 'activities', 'adventures-card': 'activities', 'pet-art-card': 'activities', 'playground-card': 'activities', 'games-card': 'activities',
       'companions-view': 'companion', 'change-main-confirm': 'companion', 'daily-gift': 'companion',
       'train-view': 'companion',
       'support-open-row': 'support', 'safety-view': 'support', 'install-card': 'support',

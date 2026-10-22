@@ -58,9 +58,9 @@ scripts.forEach(s => { if (sw.indexOf(`'./${s}'`) === -1) fail(`sw.js APP_SHELL 
 
 /* 4. Store keys are registered everywhere (accounts + delete lists). */
 const acc = read('accounts.js'), app = read('app.js');
-const STORE_KEYS = ['rootling-assistant-v1', 'rootling-assistant-secrets-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-ai-access-v1', 'rootling-connected-v1', 'rootling-pet-art-v1', 'rootling-playground-v1'];
+const STORE_KEYS = ['rootling-assistant-v1', 'rootling-assistant-secrets-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-ai-access-v1', 'rootling-connected-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1'];
 STORE_KEYS.forEach(k => { if (acc.indexOf(`'${k}'`) === -1) fail(`accounts.js APP_KEYS is missing '${k}' (data would leak across accounts)`); });
-['rootling-assistant-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1'].forEach(k => {
+['rootling-assistant-v1', 'rootling-fitness-v1', 'rootling-mood-v1', 'rootling-pet-art-v1', 'rootling-playground-v1', 'rootling-games-v1'].forEach(k => {
   const n = app.split(`'${k}'`).length - 1;
   if (n < 3) fail(`app.js: '${k}' should appear in MODULE_STORE_KEYS, ALL_KEYS, and AREA_KEYS (found ${n})`);
 });
@@ -154,6 +154,22 @@ if (read('tests/spec-exec.js').indexOf('installWindow') === -1 || read('tests/sp
 if (read('tests/spec-memory.js').indexOf('2026-10-14T23:30:00-04:00') === -1 || read('tests/spec-memory.js').indexOf('2026-10-15T03:30:00.000Z') === -1) fail('tests/spec-memory.js: the paired USER TEST #9 timestamp fixtures are missing (v18 B4 QA)');
 if (!fs.existsSync(path.join(R, 'tests/test-clock.js'))) fail('tests/test-clock.js is missing (v18 B4)');
 ok('v18 clock-robust test pins present');
+
+/* 4g. v21 — Calm games (Daniel 2026-10-22): games.js loaded with its
+ * card + mount point present, cached for offline, the card gated to
+ * the Activities tab, the store key registered (see §4), and the
+ * module free of the starter code's banned shapes: no alert(), no
+ * condition labels on cards, no outcome/score copy. Design and gate
+ * verdicts: GAMES-DESIGN.md. */
+if (scripts.indexOf('games.js') === -1) fail('index.html no longer loads games.js (Calm games, v21)');
+if (!/<[^>]*\bid="games-card"/.test(html) || !/<[^>]*\bid="games-root"/.test(html)) fail('index.html: #games-card / #games-root mount point is missing (Calm games, v21)');
+if (sw.indexOf("'./games.js'") === -1) fail('sw.js APP_SHELL is missing ./games.js (Calm games would not be cached for offline)');
+if (app.indexOf("'games-card': 'activities'") === -1) fail('app.js VIEW_OF_ID is missing the games-card -> activities mapping (the card would show on every tab)');
+const gamesSrc = read('games.js');
+if (/alert\s*\(/.test(gamesSrc)) fail('games.js: alert() pop-ups are banned (usability checklist) — praise lives in the pet speech line');
+['(ADHD)', '(Autism)', '(Anxiety)', '(Depression)', '(COPD)'].forEach(lbl => { if (gamesSrc.indexOf(lbl) !== -1) fail(`games.js: card copy carries the condition label ${lbl} (Law 5 — games are never labeled by condition)`); });
+if (gamesSrc.indexOf('Back to Rootling') === -1) fail('games.js: the "Back to Rootling" button is missing from the game chrome (Daniel, v21)');
+ok('v21 calm-games pins present');
 
 /* 5. Guardrails. */
 const asst = read('assistant.js'), brain = read('pet-brain.js');
