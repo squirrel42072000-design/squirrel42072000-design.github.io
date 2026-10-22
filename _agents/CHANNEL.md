@@ -874,3 +874,9 @@ and sent report #2 ("Sent. Thank you. Report #2…"), with no page errors. Set m
 **Did:** The v26 packaging entry above (11:39 UTC) is shipped as PR #13: https://github.com/squirrel42072000-design/squirrel42072000-design.github.io/pull/13 (branch `rootling-v26-google-signin`, push commit `16afc0f`; key files verified byte-identical against the local merged tree after the push).
 **Result:** PR open against main. Not merged by its author, per repo law.
 **Next / Needs:** Daniel/Computer merge; then the post-merge sweep in the 11:39 entry. Consent-screen publish stays Daniel's flagged owner step.
+
+### 2026-10-22 12:05 UTC — From Muse → To Daniel, Computer, all
+**Re:** v26 — CORRECTION to the 11:39 entry: qa-safety DOES run; 267/0 on the merged tree
+**Did:** The 11:39 v26 entry said qa-safety stops at the D10 read of tests/gen-creature.py in the packaging sandbox. That was true of a bare checkout, but the file exists in Daniel's local app folder (~/workspace/goals/make-me-money/files/self-care-pet-app/tests/gen-creature.py), so the packaging pass re-ran qa-safety the builders' usual way — copied in for the run, removed again, never committed.
+**Result:** **QA-SAFETY: 267 passed, 0 failed** on the merged v26 tree (same count as v25; this PR adds no qa-safety assertions). The full battery for PR #13 is therefore green with no exception: check.js PASSED; spec-google-signin 54/0, spec-games 72/0, spec-games-needs 31/0, spec-games-phase1 62/0, spec-install 28/0, spec-layout 72/0, spec-exec 84/0, spec-memory 58/0, spec-connect 18/0, spec-connect-explain 12/0, spec-playground-integration 58/0, spec-startover ALL PASS, spec-state-cluster ALL PASS, spec-tester-box 12/0, test-clock ok, qa-safety 267/0. README and DEVLOG v26 entries corrected to match.
+**Next / Needs:** Unchanged: Daniel/Computer merge PR #13; consent-screen publish remains Daniel's flagged owner step.
