@@ -7,12 +7,11 @@
  * cache-first with runtime caching (e.g. the plant + creature SVG
  * sets). Bump CACHE_VERSION on every release that changes shell files.
  */
-var CACHE_VERSION = 'rootling-v26';
+var CACHE_VERSION = 'rootling-v28';
 var APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './config.js',
   './accounts.js',
   './species-art.js',
   './pet-art.js',
@@ -22,6 +21,7 @@ var APP_SHELL = [
   './companion-ux.js',
   './trust.js',
   './pet-brain.js',
+  './config.js',
   './research.js',
   './app.js',
   './notifications.js',
@@ -53,7 +53,14 @@ var APP_SHELL = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_VERSION).then(function (cache) {
-      return cache.addAll(APP_SHELL);
+      /* v27: cache the shell files one by one. cache.addAll() rejects
+       * as a whole when any single file fails (one 404, one flaky
+       * connection), which stranded the whole update — and the user
+       * on the old shell — for good. A file that fails here is simply
+       * fetched from the network at run time instead. */
+      return Promise.all(APP_SHELL.map(function (p) {
+        return cache.add(p).catch(function () { /* fetched live later */ });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });

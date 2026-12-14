@@ -55,7 +55,7 @@
         celebrateCalm: 'assets/sprout-celebrate-calm.svg'
       },
       firstFile: 'assets/sprout-seed.svg',
-      restText: 'Yesterday was a rest day — plants rest too, and rest is part of growing. Your total days of care are all still here. Nothing to catch up on — we kept your spot. 🌿'
+      restText: 'Welcome back. Coming back is the win, and rest is part of growing — plants rest too. Your total days of care are all still here. The first small step is any one check-in below. Nothing to catch up on — we kept your spot. 🌿'
     },
     animal: {
       label: 'Animal',
@@ -72,7 +72,7 @@
         celebrate: 'assets/creature-celebrate.svg'
       },
       firstFile: 'assets/creature-egg.svg',
-      restText: 'Yesterday was a rest day — companions rest too, and rest is part of growing. Your total days of care are all still here. Nothing to catch up on — we kept your spot. 🌿'
+      restText: 'Welcome back. Coming back is the win, and rest is part of growing — companions rest too. Your total days of care are all still here. The first small step is any one check-in below. Nothing to catch up on — we kept your spot. 🌿'
     }
   };
   /* Back-compat: STAGES is the plant set (original tests use it). */
@@ -3232,6 +3232,63 @@
     }
   }
 
+  /* ---------- boot recovery (v27) ----------
+   * The page ships with every view hidden; render() is what shows one.
+   * init() used to bind every control and run the learning bookkeeping
+   * BEFORE the first render() — one throw anywhere in that span (a
+   * control missing from a half-updated cached page, a storage fault
+   * on the device) stopped init cold and left a silent blank page
+   * under the header. These helpers make that impossible: each boot
+   * step is isolated so a fault cannot stop the rest, the first
+   * render is fault-tolerant, the right view is forced visible on
+   * any fault, and the plain recovery card in index.html offers one
+   * tap to reload. Nothing here records anything or changes saved
+   * data. */
+  var booted = false;
+  var bootFault = false; /* once any boot step faults, the recovery card stays until a reload */
+  function markBooted() {
+    booted = true;
+    try { window.__rootlingBooted = true; } catch (e) { /* a flag is a help, never a need */ }
+    var card = $('boot-recovery');
+    if (card && !bootFault) card.hidden = true;
+  }
+  function bootRecovery() {
+    bootFault = true;
+    try {
+      var adopted = !!(state && state.petName);
+      if (els.adoptView) els.adoptView.hidden = adopted;
+      if (els.mainView) els.mainView.hidden = !adopted;
+      if (els.sunshineBadge) els.sunshineBadge.hidden = !adopted;
+      var bar = $('tab-bar');
+      if (bar && els.mainView) bar.hidden = !!els.mainView.hidden;
+      var card = $('boot-recovery');
+      if (card) card.hidden = false;
+    } catch (e) { /* the inline watchdog in index.html is the last net */ }
+  }
+  function safeRender() {
+    try { render(); markBooted(); return true; }
+    catch (e) { bootRecovery(); return false; }
+  }
+  /* Coming back to the app must never show a blank page either: if
+   * every view is hidden while the app is not paused and the privacy
+   * page is not open, render again. */
+  function armResumeCheck() {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || paused || !booted) return;
+      try {
+        /* The account gate is no reason to skip: the app renders
+         * under it on a normal gated boot too. The privacy page IS a
+         * reason — it hides the main view on purpose while open. */
+        var pv = document.getElementById('privacy-view');
+        if (pv && !pv.hidden) return;
+        var anyVisible = (els.mainView && !els.mainView.hidden) ||
+          (els.adoptView && !els.adoptView.hidden) ||
+          (els.quietView && !els.quietView.hidden);
+        if (!anyVisible) safeRender();
+      } catch (e) { /* a check is a help, never a need */ }
+    });
+  }
+
   function init() {
     els.adoptView = $('adopt-view');
     els.mainView = $('main-view');
@@ -3320,20 +3377,28 @@
     els.importMemoryInput = $('import-memory-input');
     els.pruneLearningBtn = $('prune-learning-btn');
 
-    bind();
-    requestPersistentStorage(false); /* first run asks the browser to keep this pet's memory persistent */
-    if (state.petName && state.learningEnabled) {
-      recordExposure(state, new Date());
-      computeAdaptations(state, new Date());
-      saveState(state);
-    }
-    render();
+    /* v27: the healthy path is exactly the old one — bind, bookkeep,
+     * render — but each step is isolated in its own try. One throw
+     * anywhere used to abort init before the first render and leave
+     * every view hidden (a blank page under the header); now a fault
+     * flags the recovery card and boot carries on to the render. */
+    try { bind(); } catch (e) { bootRecovery(); }
+    try {
+      requestPersistentStorage(false); /* first run asks the browser to keep this pet's memory persistent */
+      if (state.petName && state.learningEnabled) {
+        recordExposure(state, new Date());
+        computeAdaptations(state, new Date());
+        saveState(state);
+      }
+    } catch (e) { /* bookkeeping must never block the app */ }
+    safeRender();
 
     if ('serviceWorker' in navigator) {
       try {
         navigator.serviceWorker.register('sw.js').catch(function () { /* offline shell is a bonus, never a blocker */ });
       } catch (e) { /* ignore */ }
     }
+    armResumeCheck();
   }
 
   /* Exposed for the DOM smoke test and future debugging. */

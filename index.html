@@ -11,6 +11,41 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
+<script>
+/* Boot watchdog (v27). The page ships with every view hidden and the
+ * app shows one when it starts. If the app has not shown a screen a
+ * little while after load — a start-up hiccup, a half-updated cached
+ * copy, anything — show the plain recovery card below instead of a
+ * silent blank page. app.js sets __rootlingBooted once it renders and
+ * hides the card again. This script is on purpose tiny and separate:
+ * it must still work when the app itself cannot start. */
+(function () {
+  var tries = 0;
+  function visible(el) { return !!el && !el.hidden; }
+  function check() {
+    tries++;
+    if (window.__rootlingBooted) return;
+    /* The account gate is a working screen, not a blank page: while
+     * it is up (accounts.js marks the body), stay quiet — signing in
+     * reloads the app and gives boot another chance anyway. */
+    var gateUp = !!(document.body && document.body.classList.contains('account-locked'));
+    var anyView = visible(document.getElementById('main-view')) ||
+      visible(document.getElementById('adopt-view')) ||
+      visible(document.getElementById('quiet-view'));
+    if (!anyView && !gateUp && tries >= 2) {
+      var card = document.getElementById('boot-recovery');
+      if (card) card.hidden = false;
+      return;
+    }
+    if (tries < 4) setTimeout(check, 3500);
+  }
+  setTimeout(check, 3500);
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('boot-reload-btn');
+    if (btn) btn.addEventListener('click', function () { window.location.reload(); });
+  });
+})();
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the main part</a>
@@ -32,6 +67,16 @@
 </header>
 
 <main id="main">
+  <!-- ============ START-UP RECOVERY (v27) ============ -->
+  <!-- Shown only when the app could not show a screen on its own (the
+       boot watchdog above, or app.js boot recovery). Plain words, one
+       tap to try again. Your pet and your notes stay on this device. -->
+  <section id="boot-recovery" class="card" aria-labelledby="boot-recovery-heading" hidden>
+    <h2 id="boot-recovery-heading">Rootling is having trouble starting</h2>
+    <p>Your pet and your notes are still saved on this device.</p>
+    <p><button type="button" class="btn btn-primary" id="boot-reload-btn">Tap to reload</button></p>
+  </section>
+
   <!-- ============ FIRST RUN: ADOPT ============ -->
   <section id="adopt-view" class="card adopt-card" aria-labelledby="adopt-heading" hidden>
     <img id="adopt-img" class="pet-img adopt-img" src="assets/sprout-seed.svg" alt="A tiny companion waiting to be adopted" width="160" height="160">
@@ -321,6 +366,7 @@
         </div>
       </dl>
       <p id="rest-note" class="rest-note" hidden></p>
+      <p id="keeping-going-note" class="gentle">Keeping going is different from starting. It runs on the same small step, in the same place, and on coming back after rest days — not on trying harder. Rootling holds your total for you. Rootling does not run a habit programme, and no habit is promised by any date.</p>
     </section>
 
     <!-- Adventures: training with story names (2026-10-15). Each one
