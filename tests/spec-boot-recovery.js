@@ -106,7 +106,7 @@ function views(w) {
   const bindTry = appSrc.indexOf('try { bind(); }', initAt);
   const renderAfter = appSrc.indexOf('safeRender();', initAt);
   assert(bindTry !== -1 && renderAfter !== -1 && bindTry < renderAfter, 'init() isolates bind() in its own try before the fault-tolerant first render (a bind fault can no longer abort boot)');
-  assert(swSrc.indexOf("'rootling-v28'") !== -1, 'sw.js CACHE_VERSION is rootling-v28');
+  assert(swSrc.indexOf("'rootling-v29'") !== -1, 'sw.js CACHE_VERSION is rootling-v29');
   assert(swSrc.indexOf('cache.addAll(APP_SHELL') === -1, 'sw.js install no longer uses all-or-nothing cache.addAll');
   assert(swSrc.indexOf('cache.add(p)') !== -1, 'sw.js install caches the shell files one by one');
 

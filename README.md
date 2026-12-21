@@ -6,6 +6,18 @@ Rootling — a cozy self-care pet progressive web app
 
 
 
+## v29 — Weekly update: every 988 door in one plain card (2026-12-21, Muse)
+
+Daniel's standing weekly-update order, built on the still-open v28 branch (PR #15) so nothing regresses. From the Dec 19 nightly (Theme 12, safety signposting), three small gate-PASS items in one card:
+
+- **P1 Every 988 door.** The Safety view now names, in one plain card: call 988, text 988, Español text AYUDA, ASL dial 988 on a videophone, free interpreters in more than 240 languages, and veterans press 1 (SAMHSA 988 FAQ). Call/text are real tel:/sms: links; no web links, so it works offline.
+- **P4 Body emergency first.** Chest pain, hard breathing, or someone in danger: call 911 — stated before the check-in and before any grounding or breathing tool. No symptom questions, no triage.
+- **P5 Text-911 caveat attached.** "Texting 911 works in some places, not all. Call if you can…" (FCC). No location check, no detection.
+
+Static shell text only: no account, network, or new stored data; saved state untouched. CACHE_VERSION **rootling-v29** (cache pins in spec-boot-recovery + spec-return-win updated v28→v29, flagged).
+
+Tests: `node tools/check.js` PASSED. New `tests/spec-safety-doors.js` 24/0. Battery green: qa-safety 267/0 (gen-creature.py copied in for the run, removed again), return-win 26/0, boot-recovery 30/0, layout 72/0, exec 84/0, memory 58/0, games 72/0, games-needs 31/0, games-phase1 62/0, connect 18/0, connect-explain 12/0, google-signin 54/0, playground 58/0, tester-box 12/0, install 28/0, startover + state-cluster ALL PASS, test-clock ok.
+
 ## v28 — Weekly update: return is the win + keeping-going note (2026-12-14, Muse)
 
 Daniel's standing weekly-update order (Dec 14, 2026), built from the Dec 14 nightly shortlist (Theme 7, rotation 5 — habit formation, non-punitive tracking). Two small, finished, user-visible changes, plus a base repair:

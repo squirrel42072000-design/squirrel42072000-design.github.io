@@ -937,7 +937,25 @@
       <h3 id="safety-heading">Support now</h3>
       <p class="q">You are here. Take your time. Pick one thing.</p>
       <p class="q" id="safety-disclaimer">I am an AI support tool and not a medical professional. If you are experiencing a crisis, contact emergency services, a healthcare provider, or a trusted person immediately.</p>
-      <p class="q">In the US, call or text <strong>988</strong> — the Suicide and Crisis Lifeline — any time, day or night.</p>
+      <!-- v29 (2026-12-21 weekly): every 988 door in one plain card
+           (nightly 2026-12-19 Theme 12, P1+P4+P5; SAMHSA 988 FAQ + FCC
+           text-to-911 guide, opened in that research run). Static text in
+           the app shell: no account, network, detection, or triage.
+           Body emergency comes before any check-in or calming content. -->
+      <div id="safety-doors-card">
+        <h4>Ways to reach a person</h4>
+        <p class="q"><strong>Body emergency first.</strong> Chest pain, hard breathing, or someone in danger: call <a href="tel:911">911</a>.</p>
+        <p class="q">In the US, <strong>988</strong> is the Suicide and Crisis Lifeline, any time, day or night.</p>
+        <ul class="safety-doors">
+          <li>Call <a href="tel:988">988</a>.</li>
+          <li>Text <a href="sms:988">988</a>.</li>
+          <li>Español: text AYUDA to 988.</li>
+          <li>ASL: dial 988 on a videophone.</li>
+          <li>Other languages: call 988 and ask. Interpreters are free, in more than 240 languages.</li>
+          <li>Veterans: call 988, then press 1.</li>
+        </ul>
+        <p class="fineprint">Texting 911 works in some places, not all. Call if you can. If you get a message back saying it is not available, call or use relay.</p>
+      </div>
 
       <div id="safety-checkin-panel">
         <h4 id="safety-checkin-heading" tabindex="-1">A quick check-in first</h4>
