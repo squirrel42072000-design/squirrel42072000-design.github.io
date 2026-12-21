@@ -93,7 +93,7 @@ function makeApp(seed, errors) {
   assert(html.indexOf('Keeping going is different from starting.') !== -1, 'note opens in plain words: keeping going differs from starting');
   assert(html.indexOf('not on trying harder') !== -1, 'note removes the willpower frame ("not on trying harder")');
   assert(html.indexOf('does not run a habit programme') !== -1 && html.indexOf('no habit is promised by any date') !== -1, 'note makes no programme / no by-date promise');
-  assert(swSrc.indexOf("'rootling-v28'") !== -1, 'sw.js CACHE_VERSION is rootling-v28');
+  assert(swSrc.indexOf("'rootling-v29'") !== -1, 'sw.js CACHE_VERSION is rootling-v29');
 
   console.log('— 3. DOM: a return after a rest gap —');
   {
